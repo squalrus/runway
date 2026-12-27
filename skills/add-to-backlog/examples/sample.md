@@ -3,7 +3,7 @@
 ## Invocation
 
 ```
-/add-to-backlog
+/add-to-backlog CSV export for the reports page
 ```
 
 Or auto-triggered by phrases like: "we should add dark mode someday", "save this idea", "add to backlog".
@@ -12,28 +12,41 @@ Or auto-triggered by phrases like: "we should add dark mode someday", "save this
 
 **User:** "We should add CSV export to the reports page."
 
-**Claude classifies:**
-- Type: feature
-- Effort: M
-- Value: H
+**Claude classifies:** feature, effort M (3), value H (5), so score 5 × 2 + 3 = 13; domain Reports, no dependencies, not urgent. Scheduled report emails (Ref 7) needs it first, so it gains 1 point: 14. The highest Ref so far is 11, so this is 12.
 
-**Claude adds to BACKLOG.md:**
+**Claude adds a row to the Reports table, and the script scores and sorts it:**
 
-| Title | Type | Effort | Value | Notes |
-|-------|------|--------|-------|-------|
-| [CSV Export for Reports](#csv-export-for-reports) | feature | M | H | |
+| Score | Ref | Item | Type | Effort | Value | Depends | Now |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 11 | 9 | [Fix totals rounding](#fix-totals-rounding) | bug | S | M | — | broken |
+| 14 | 12 | [CSV export for reports](#csv-export-for-reports) | feature | M | H | — | — |
+| 13 | 7 | [Scheduled report emails](#scheduled-report-emails) | feature | M | H | 12 | — |
+| 7 | 4 | [Rename report tabs](#rename-report-tabs) | improvement | S | L | — | — |
 
-And the detail section:
+**The script also rebuilds Next up.** Ref 7 is left out because it's blocked:
+
+| Score | Ref | Item | Domain | Effort | Value | Now |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11 | 9 | [Fix totals rounding](#fix-totals-rounding) | Reports | S | M | broken |
+| 14 | 12 | [CSV export for reports](#csv-export-for-reports) | Reports | M | H | — |
+| 7 | 4 | [Rename report tabs](#rename-report-tabs) | Reports | S | L | — |
+
+**And the detail section, under `## Open` → `### Reports`:**
+
 ```
-### CSV Export for Reports
+#### CSV export for reports
+
+**Ref:** 12
 **Type:** feature
+**Depends:** —
 **Why** — Users can't currently get report data out of the app for use in spreadsheets.
 **Notes:** Trigger from the Reports page toolbar. Use the existing data-fetching layer.
 ```
 
-**Claude confirms:** "Added 'CSV Export for Reports' as a high-value, medium-effort feature."
+**Claude confirms:** "Added 'CSV export for reports' (Ref 12, score 14) to Reports as a high-value, medium-effort feature."
 
 ## Notes
 
 - If BACKLOG.md doesn't exist, `bootstrap-backlog` is called automatically first.
-- Items are sorted H→M→L value, then S→M→L effort within each tier.
+- Sort order: Now items first, then score high→low, then effort S→L, then value H→L, then fewest dependencies.
+- A backlog that documents its own columns or sort rule keeps them.

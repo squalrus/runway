@@ -2,6 +2,23 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.3.0] — 2026-12-27
+
+### Added
+
+- **Refresh backlog command.** New `/refresh-backlog` recalculates scores, order, and Next up after manual edits, and converts an older `BACKLOG.md` to the current layout. Custom layouts are left unchanged until you agree to a restructure. (`skills/refresh-backlog/SKILL.md`)
+- **VS Code settings command.** New `/create-vscode-settings` creates `.vscode/settings.json` with the project's own window colors and title. Runway now has its own, too. (`skills/create-vscode-settings/SKILL.md`, `.vscode/settings.json`)
+- **Next up, Now, and splitting.** Backlogs open with the top five unblocked items, urgent items can be flagged Now to go first, and large items are offered for splitting before work starts. (`skills/add-to-backlog/SKILL.md`, `skills/pick-from-backlog/SKILL.md`)
+
+### Changed
+
+- **Single backlog score.** Each table starts with one score: value counts twice, effort once, plus 1 for each open item that depends on it. Ties sort by effort, then value. (`scripts/backlog.mjs`)
+- **Scripted bookkeeping.** A tested Node script now handles Refs, scores, sorting, dependencies, and Next up, so the backlog skills require Node.js. Run `/refresh-backlog` once in each project with an older backlog. (`scripts/backlog.mjs`, `tests/backlog.test.mjs`)
+- **Rules at the bottom.** Backlog rules now sit below the items, linked from the top. (`BACKLOG.md`, `scripts/backlog.mjs`)
+- **GitHub CLI assumed.** `/ship-from-backlog` no longer asks whether `gh` is installed. (`skills/ship-from-backlog/SKILL.md`)
+- **Per-project install.** The README now recommends project scope, so the skills only appear where you want them. (`README.md`)
+- **Plugin manifest.** The version now lives in `.claude-plugin/plugin.json`, and skills are found automatically instead of being listed in the marketplace file. (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `CLAUDE.md`)
+
 ## [1.2.1] — 2026-06-08
 
 ### Changed

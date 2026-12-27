@@ -2,7 +2,6 @@
 name: bootstrap-changelog
 description: One-time scaffolding of CHANGELOG.md for projects that don't have one. Called by ship-from-backlog when CHANGELOG.md is missing — not triggered directly from conversation.
 user-invocable: false
-model: haiku
 ---
 
 Create CHANGELOG.md with this content:
