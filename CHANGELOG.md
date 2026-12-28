@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.4.1] — 2026-12-27
+
+### Changed
+
+- **XL effort size.** L items can now be started as they are. XL marks work that's too big to start: it scores 0 effort points, and `/add-to-backlog` and `/pick-from-backlog` offer to split it. Existing scores don't change. (Ref 5; `scripts/backlog.mjs`, `skills/add-to-backlog/SKILL.md`, `skills/pick-from-backlog/SKILL.md`)
+
 ## [1.4.0] — 2026-12-27
 
 ### Added

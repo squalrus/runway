@@ -48,5 +48,5 @@ Or auto-triggered by phrases like: "we should add dark mode someday", "save this
 ## Notes
 
 - If BACKLOG.md doesn't exist, `bootstrap-backlog` is called automatically first.
-- Sort order: score high→low (a Now reason adds 20 points, so urgent items come first), then effort S→L, then value H→L, then fewest dependencies.
+- Sort order: score high→low (a Now reason adds 20 points, so urgent items come first), then effort S→XL, then value H→L, then fewest dependencies.
 - A backlog that documents its own columns or sort rule keeps them.

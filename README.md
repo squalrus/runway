@@ -28,7 +28,7 @@ To update a project later, run `claude plugin marketplace update runway`, then `
 ## Workflow
 
 1. **Capture** with `/add-to-backlog` — describe the work in plain English. Claude classifies by type, effort, value, and dependencies, pulls relevant code context, and writes a scored entry into `BACKLOG.md`. Urgent items go first, then the highest scores.
-2. **Pick** with `/pick-from-backlog` — Claude suggests items from the top of the backlog's Next up list, offers to split large ones, briefs you on the chosen item's scope and motivation, then starts the implementation.
+2. **Pick** with `/pick-from-backlog` — Claude suggests items from the top of the backlog's Next up list, offers to split XL ones, briefs you on the chosen item's scope and motivation, then starts the implementation.
 3. **Ship** with `/ship-from-backlog` — Claude creates a version branch, writes the changelog entry, bumps the version, runs the build, commits, pushes, and opens a pull request.
 
 First run of each skill bootstraps the files it needs (`BACKLOG.md`, `CHANGELOG.md`, `CLAUDE.md`) automatically.

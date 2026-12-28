@@ -6,7 +6,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 9 | 5 | [Treat L effort as achievable and add XL for items to split](#treat-l-effort-as-achievable-and-add-xl-for-items-to-split) | Skills | M | M | — |
 | 7 | 4 | [Add visual flourish to separate backlog sections](#add-visual-flourish-to-separate-backlog-sections) | Packaging & Docs | S | L | — |
 | 5 | 1 | [Prefix Refs so they don't compete with scores](#prefix-refs-so-they-dont-compete-with-scores) | Skills | M | L | — |
 
@@ -16,7 +15,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 9 | 5 | [Treat L effort as achievable and add XL for items to split](#treat-l-effort-as-achievable-and-add-xl-for-items-to-split) | improvement | M | M | — | — |
 | 5 | 1 | [Prefix Refs so they don't compete with scores](#prefix-refs-so-they-dont-compete-with-scores) | improvement | M | L | — | — |
 
 ### Packaging & Docs
@@ -39,14 +37,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Why** — In the tables, the bare Ref number sits right beside the score, so the two can be misread as one value. A short prefix (for example `R1` or `B1`) makes the Ref easy to tell apart.
 **Notes:** Open question: which prefix, `R` or `B`. The prefix is display only. The stored number stays the permanent ID, so `scripts/backlog.mjs` must still parse Refs and Depends cells that carry the prefix, and must accept bare numbers in older backlogs. Also update the table examples in the skill docs and `tests/backlog.test.mjs`.
 
-#### Treat L effort as achievable and add XL for items to split
-
-**Ref:** 5
-**Type:** improvement
-**Depends:** —
-**Why** — Today L means multi-session, and the rules say to split every L item before starting it. That makes large but doable work look like something to avoid. Treating L as achievable, and reserving XL for items that really need splitting, matches how the work gets planned.
-**Notes:** Open questions: what XL scores (the score uses effort points, so it needs a value, or XL items stay unscored until split), and whether L keeps its current weight of 1. Changes are needed in the Effort and split lines of `scripts/backlog.mjs`, the matching lines in Backlog rules, and the add and refresh skill docs where they describe splitting.
-
 ### Packaging & Docs
 
 #### Add visual flourish to separate backlog sections
@@ -68,13 +58,13 @@ Items are grouped by primary domain, with one table per domain covering every it
 - **Score**: (value points × 2) + effort points + 1 for each open item that lists this one under Depends + 20 if Now is set. Higher goes first.
 - **Ref**: a permanent ID assigned in the order items were added. Never renumber or reuse one.
 - **Type**: feature | improvement | bug | cleanup | known issue | limitation
-- **Effort**: S = single turn (5), M = full session (3), L = multi-session (1)
+- **Effort**: S = single turn (5), M = full session (3), L = a few sessions (1), XL = too big to start; split it first (0)
 - **Value**: H = high user impact (5), M = moderate (3), L = polish / upkeep (1)
 - **Depends**: Ref(s) of other open backlog items that must ship first, or `—`. An item with anything here is blocked.
 - **Now**: a short reason the item can't wait, such as `security`, `broken`, or `due 2027-01-15`; otherwise `—`. If a Now item is blocked, the items blocking it become Now too (`blocks 12`).
-- **Sort rule**: score (high→low), then effort (S→L), then value (H→L), then number of dependencies (fewest first). Applied within each domain table.
+- **Sort rule**: score (high→low), then effort (S→XL), then value (H→L), then number of dependencies (fewest first). Applied within each domain table.
 - **Next up**: the first five unblocked items across all domains, by the same sort rule.
-- **Large items**: split an L item into S and M items before starting it, so each piece gets its own score.
+- **Large items**: L items can be started as they are. Split an XL item into S, M, and L items before starting it, so each piece gets its own score.
 
 After editing by hand, run `/refresh-backlog` to update scores, order, and Next up.
 

@@ -13,7 +13,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const POINTS = { value: { H: 5, M: 3, L: 1 }, effort: { S: 5, M: 3, L: 1 } };
+const POINTS = { value: { H: 5, M: 3, L: 1 }, effort: { S: 5, M: 3, L: 1, XL: 0 } };
+const EFFORTS = Object.keys(POINTS.effort);
 const URGENT = 20; // more than any other score can reach in practice, so Now items sort first
 const COLUMNS = ['Score', 'Ref', 'Item', 'Type', 'Effort', 'Value', 'Depends', 'Now'];
 const NONE = '—';
@@ -30,13 +31,13 @@ Items are grouped by primary domain, with one table per domain covering every it
 - **Score**: (value points × 2) + effort points + 1 for each open item that lists this one under Depends + 20 if Now is set. Higher goes first.
 - **Ref**: a permanent ID assigned in the order items were added. Never renumber or reuse one.
 - **Type**: feature | improvement | bug | cleanup | known issue | limitation
-- **Effort**: S = single turn (5), M = full session (3), L = multi-session (1)
+- **Effort**: S = single turn (5), M = full session (3), L = a few sessions (1), XL = too big to start; split it first (0)
 - **Value**: H = high user impact (5), M = moderate (3), L = polish / upkeep (1)
 - **Depends**: Ref(s) of other open backlog items that must ship first, or \`—\`. An item with anything here is blocked.
 - **Now**: a short reason the item can't wait, such as \`security\`, \`broken\`, or \`due 2027-01-15\`; otherwise \`—\`. If a Now item is blocked, the items blocking it become Now too (\`blocks 12\`).
-- **Sort rule**: score (high→low), then effort (S→L), then value (H→L), then number of dependencies (fewest first). Applied within each domain table.
+- **Sort rule**: score (high→low), then effort (S→XL), then value (H→L), then number of dependencies (fewest first). Applied within each domain table.
 - **Next up**: the first five unblocked items across all domains, by the same sort rule.
-- **Large items**: split an L item into S and M items before starting it, so each piece gets its own score.
+- **Large items**: L items can be started as they are. Split an XL item into S, M, and L items before starting it, so each piece gets its own score.
 
 After editing by hand, run \`/refresh-backlog\` to update scores, order, and Next up.`;
 const SHIPPING = `1. Branch off \`main\` named for the target version (\`vX.Y.Z\`). Never commit directly to \`main\`.
@@ -137,7 +138,7 @@ function parseSection(section, fallbackType) {
         depends: 'Depends' in raw ? dependsIn(raw.Depends) : null,
         now: !raw.Now || /^[-–—]$/.test(raw.Now) ? '' : raw.Now,
       };
-      if (!(it.effort in POINTS.effort)) throw new BacklogError(`"${it.title}": effort must be S, M, or L, not "${raw.Effort}"`);
+      if (!(it.effort in POINTS.effort)) throw new BacklogError(`"${it.title}": effort must be S, M, L, or XL, not "${raw.Effort}"`);
       if (!(it.value in POINTS.value)) throw new BacklogError(`"${it.title}": value must be H, M, or L, not "${raw.Value}"`);
       items.push(it);
     }
@@ -255,7 +256,7 @@ function refresh(text, changelog, report, { removed = [] } = {}) {
     it.score = POINTS.value[it.value] * 2 + POINTS.effort[it.effort] + dependents(it).length + (it.now ? URGENT : 0);
     if (it.raw.Score !== String(it.score)) report.changes.push(`Ref ${it.ref} score: ${it.raw.Score || 'none'} → ${it.score}`);
   }
-  const order = (a, b) => b.score - a.score || 'SML'.indexOf(a.effort) - 'SML'.indexOf(b.effort)
+  const order = (a, b) => b.score - a.score || EFFORTS.indexOf(a.effort) - EFFORTS.indexOf(b.effort)
     || 'HML'.indexOf(a.value) - 'HML'.indexOf(b.value) || a.depends.length - b.depends.length || a.ref - b.ref;
   const show = (it) => ({ Score: it.score, Ref: it.ref, Item: it.cell, Type: it.type || NONE, Effort: it.effort, Value: it.value,
     Depends: !it.depends.length ? NONE : it.raw.Depends && sameRefs(dependsIn(it.raw.Depends), it.depends) ? it.raw.Depends : it.depends.join(', '), Now: it.now || NONE, Domain: it.domain });

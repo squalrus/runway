@@ -18,7 +18,7 @@ If BACKLOG.md does not exist, invoke `bootstrap-backlog` first without asking, t
 **2. Classify.** Read BACKLOG.md, then choose:
 
 - **Type:** feature / improvement / bug / cleanup / known issue / limitation
-- **Effort:** S (single turn) / M (full session) / L (multi-session)
+- **Effort:** S (single turn) / M (full session) / L (a few sessions, but fine to start as is) / XL (too big to start; needs splitting)
 - **Value:** H (high user impact) / M (moderate) / L (polish or upkeep)
 - **Domain:** the existing section under `## By domain` that fits best. Add a new one (there, plus a matching heading under `## Open`) only when none fits.
 - **Depends:** Refs of open items that must ship first, or `—`.
@@ -54,4 +54,4 @@ Write real content for this item; don't copy the hint text above.
 
 **If the script says the file uses an older layout,** it changed nothing. Add the item using the columns, grouping, and sort rule already in the file, and mention that `/refresh-backlog` can convert it.
 
-Confirm in one line what was added, with its Ref and score. If its effort is L, suggest in one more sentence how it could be split; split it only if the user agrees.
+Confirm in one line what was added, with its Ref and score. If its effort is XL, suggest in one more sentence how it could be split; split it only if the user agrees.

@@ -68,6 +68,16 @@ test('every table reads high to low by score, with urgent items first', (t) => {
   assert.deepEqual(nextUp(p.read()), [2, 1, 3]);
 });
 
+test('XL scores no effort points and loses ties to smaller items', (t) => {
+  const p = project(t, backlog([
+    '| ? | 1 | [Huge](#huge) | feature | XL | H | — | — |',
+    '| ? | 2 | [Needs huge](#needs-huge) | feature | L | L | 1 | — |',
+    '| ? | 3 | [Tie](#tie) | feature | S | M | — | — |',
+  ], [detail(1, 'Huge'), detail(2, 'Needs huge', 1), detail(3, 'Tie')]));
+  assert.equal(p.run('refresh').code, 0);
+  assert.match(p.read(), /\| 11 \| 3 \| .*\n\| 11 \| 1 \| .*\| XL \|/);
+});
+
 test('refresh updates outdated rules text and keeps the project\'s own lines', (t) => {
   const p = project(t);
   p.run('init');
@@ -116,7 +126,7 @@ test('next-ref counts shipped items, and shipped dependencies are dropped', (t) 
 
 test('invalid input is reported and nothing is written', (t) => {
   for (const rows of [
-    ['| ? | 1 | A | bug | XL | H | — | — |'],
+    ['| ? | 1 | A | bug | XXL | H | — | — |'],
     ['| ? | 1 | A | bug | S | H | — | — |', '| ? | 1 | B | bug | S | H | — | — |'],
     ['| ? | 1 | A | bug | S | H |'],
   ]) {
