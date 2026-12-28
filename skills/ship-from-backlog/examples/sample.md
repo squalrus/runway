@@ -21,7 +21,7 @@ Or auto-triggered by: "ship this", "let's push", "ready to commit", "I'm done wi
    ```
    ## [0.4.0] — 2026-06-04
    ### Added
-   - **CSV Export for Reports.** Users can now download report data as a .csv file from the Reports page toolbar. (Ref 12)
+   - **CSV Export for Reports.** Users can now download report data as a .csv file from the Reports page toolbar. (Ref R12)
    ```
 3. Removes the item's row and detail section from BACKLOG.md, and its Ref from other items' Depends. Then updates scores and Next up.
 4. Updates any docs where reality changed (README, etc.).

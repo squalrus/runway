@@ -12,7 +12,7 @@ A user triggers `/add-to-backlog` on a project that has no `BACKLOG.md`. Claude 
 **BACKLOG.md** — scaffolded with:
 - An empty Next up list
 - One empty section per domain, or a single `General` section
-- An `## Open` detail section with matching domain headings
+- An Open detail section with matching domain headings
 - Rules at the bottom of the file, linked from the top: scoring and sort order, then shipping steps
 
 **CLAUDE.md** — either created or appended with a `## Working with the backlog` section linking to BACKLOG.md and summarizing the shipping workflow.

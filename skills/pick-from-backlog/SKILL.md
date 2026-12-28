@@ -8,7 +8,7 @@ allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" *)
 
 If BACKLOG.md does not exist, tell the user there's nothing to pick from yet and stop — suggest `add-to-backlog` once they have ideas worth tracking.
 
-Read BACKLOG.md in full: the tables and the sort rule the file documents (by default: Now items first, then score high→low, then effort S→L, then value H→L, then fewest dependencies) and the `## Open` detail sections (for **Why** / **Notes**).
+Read BACKLOG.md in full: the tables and the sort rule the file documents (by default: score high→low, then effort S→XL, then value H→L, then fewest dependencies) and the detail sections under Open (for **Why** / **Notes**).
 
 **Selecting the item:**
 - If the user named a specific item, or it's clear from context which one(s) they mean, locate it by title or Ref across the tables and detail sections.
@@ -19,11 +19,11 @@ Read BACKLOG.md in full: the tables and the sort rule the file documents (by def
 **Briefing before writing code:**
 Summarize the chosen item's **Why** and **Notes** back to the user in a sentence or two so you're aligned on scope before starting. If Notes surfaces open questions or dependencies, resolve those with the user now rather than guessing mid-implementation.
 
-**Splitting large items:**
-If the chosen item's effort is L, propose splitting it into S and M items before writing code, and wait for the user's answer. If they'd rather not split, start it as is. If they agree, update BACKLOG.md:
-- Add each piece as its own row (score `?`) and detail section, with "Split from Ref N" in its Notes. The first new Ref is the number printed by `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" next-ref`; count up from there. Carry over the original's Now reason and Depends where they apply.
+**Splitting XL items:**
+If the chosen item's effort is XL, propose splitting it into S, M, and L items before writing code, and wait for the user's answer. If they'd rather not split, start it as is. Start L items without proposing a split. If they agree, update BACKLOG.md:
+- Add each piece as its own row (score `?`) and detail section, with "Split from Ref RN" in its Notes (N is the original's number). The first new Ref is the one printed by `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" next-ref`; count up from there. Carry over the original's Now reason and Depends where they apply.
 - Point anything that depended on the original at the pieces it needs.
-- Remove the original with `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" remove N`. This also updates scores, order, and Next up. If it reports an older layout, make those changes by hand.
+- Remove the original with `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" remove RN`. This also updates scores, order, and Next up. If it reports an older layout, make those changes by hand.
 - Start with the first unblocked piece.
 
 **Starting the work:**

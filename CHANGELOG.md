@@ -2,6 +2,36 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.4.3] — 2026-12-27
+
+### Changed
+
+- **Refs start with R.** Refs now read `R12` instead of `12`, so they don't look like scores. The numbers stay the same, plain numbers still work, and `/refresh-backlog` adds the prefix to existing backlogs. (Ref R1; `scripts/backlog.mjs`, `skills/add-to-backlog/SKILL.md`, `skills/ship-from-backlog/SKILL.md`)
+
+## [1.4.2] — 2026-12-27
+
+### Changed
+
+- **Easier-to-scan backlog sections.** Next up, By domain, and Open now have icons, with a divider between every section. `/refresh-backlog` adds both to existing backlogs. (Ref 4; `scripts/backlog.mjs`)
+
+## [1.4.1] — 2026-12-27
+
+### Changed
+
+- **XL effort size.** L items can now be started as they are. XL marks work that's too big to start: it scores 0 effort points, and `/add-to-backlog` and `/pick-from-backlog` offer to split it. Existing scores don't change. (Ref 5; `scripts/backlog.mjs`, `skills/add-to-backlog/SKILL.md`, `skills/pick-from-backlog/SKILL.md`)
+
+## [1.4.0] — 2026-12-27
+
+### Added
+
+- **Tests on pull requests.** GitHub Actions now runs `node --test` and `claude plugin validate .` on every pull request and on pushes to `main`. (Ref 3; `.github/workflows/test.yml`)
+
+## [1.3.1] — 2026-12-27
+
+### Changed
+
+- **Tables sort by Score.** A Now reason adds 20 points instead of overriding the order, so every table reads high to low by Score and urgent items still come first. `/refresh-backlog` also updates the scoring rules text in existing backlogs. (Ref 2; `scripts/backlog.mjs`)
+
 ## [1.3.0] — 2026-12-27
 
 ### Added

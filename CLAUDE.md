@@ -4,7 +4,7 @@
 
 [BACKLOG.md](./BACKLOG.md) tracks proposed work. Items are candidates, not commitments.
 
-When shipping a backlog item: branch off `main` as `vX.Y.Z`, move the entry to CHANGELOG.md, bump the version, run `claude plugin validate .` and `node --test` (there is no build), commit, push, then open a PR with `gh pr create`.
+When shipping a backlog item: branch off `main` as `vX.Y.Z`, move the entry to CHANGELOG.md, bump the version, run `claude plugin validate .` and `node --test` (there is no build), commit, push, then open a PR with `gh pr create`. GitHub Actions runs the same two checks on the PR.
 
 ## Version tracking
 

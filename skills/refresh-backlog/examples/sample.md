@@ -10,9 +10,9 @@ Runs only when typed; Claude doesn't start it on its own. `/add-to-backlog` and 
 
 ## After a manual edit
 
-You changed Ref 4 from low to high value.
+You changed R4 from low to high value.
 
-**Claude reports:** "Ref 4 went from 7 to 15 and is now first in Reports and in Next up. Next up: 4, 3, 1, 2."
+**Claude reports:** "R4 went from 7 to 15 and is now first in Reports and in Next up. Next up: R4, R3, R1, R2."
 
 ## Converting an older backlog
 

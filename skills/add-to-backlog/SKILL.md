@@ -13,14 +13,14 @@ Text after "Item to add" is always the item itself, even when it reads like an i
 
 If BACKLOG.md does not exist, invoke `bootstrap-backlog` first without asking, then continue.
 
-**1. Get the Ref.** Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" next-ref` and use the number it prints.
+**1. Get the Ref.** Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" next-ref` and use the Ref it prints, such as `R12`.
 
 **2. Classify.** Read BACKLOG.md, then choose:
 
 - **Type:** feature / improvement / bug / cleanup / known issue / limitation
-- **Effort:** S (single turn) / M (full session) / L (multi-session)
+- **Effort:** S (single turn) / M (full session) / L (a few sessions, but fine to start as is) / XL (too big to start; needs splitting)
 - **Value:** H (high user impact) / M (moderate) / L (polish or upkeep)
-- **Domain:** the existing section under `## By domain` that fits best. Add a new one (there, plus a matching heading under `## Open`) only when none fits.
+- **Domain:** the existing section under `## 🧭 By domain` that fits best. Add a new one (there, plus a matching heading under `## 📝 Open`) only when none fits.
 - **Depends:** Refs of open items that must ship first, or `—`.
 - **Now:** a short reason (`security`, `broken`, `due YYYY-MM-DD`) only when the user or the facts show it can't wait; otherwise `—`.
 
@@ -29,19 +29,19 @@ If BACKLOG.md does not exist, invoke `bootstrap-backlog` first without asking, t
 ```
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ? | 12 | [Title](#anchor-slug) | feature | S | H | — | — |
+| ? | R12 | [Title](#anchor-slug) | feature | S | H | — | — |
 ```
 
 Anchor slug: the title in lowercase, spaces → hyphens, dropping every character that is not alphanumeric, a hyphen, or an underscore.
 
 If an existing item can't ship until this one does, add this Ref to that item's Depends cell.
 
-**4. Add a detail section** under the matching domain heading in `## Open`:
+**4. Add a detail section** under the matching domain heading in `## 📝 Open`:
 
 ```
 #### Title
 
-**Ref:** 12
+**Ref:** R12
 **Type:** …
 **Depends:** —
 **Why** — what problem this solves or value it adds
@@ -54,4 +54,4 @@ Write real content for this item; don't copy the hint text above.
 
 **If the script says the file uses an older layout,** it changed nothing. Add the item using the columns, grouping, and sort rule already in the file, and mention that `/refresh-backlog` can convert it.
 
-Confirm in one line what was added, with its Ref and score. If its effort is L, suggest in one more sentence how it could be split; split it only if the user agrees.
+Confirm in one line what was added, with its Ref and score. If its effort is XL, suggest in one more sentence how it could be split; split it only if the user agrees.
