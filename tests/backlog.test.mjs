@@ -24,8 +24,8 @@ function project(t, backlog, changelog) {
 const detail = (ref, title, depends = '—') => `#### ${title}\n\n**Ref:** ${ref}\n**Type:** feature\n**Depends:** ${depends}\n**Why** — Because.\n`;
 const backlog = (rows, details) => `# Backlog\n\n## Next up\n\nNo open items.\n\n## By domain\n\n### App\n\n${HEAD}${rows.join('\n')}\n\n---\n\n## Open\n\n### App\n\n${details.join('\n')}\n---\n\n## Backlog rules\n\nRules.\n`;
 const refs = (text, from, to) => [...text.split(from)[1].split(to)[0].matchAll(/^\| \S+ \| (\d+) \|/gm)].map((m) => Number(m[1]));
-const nextUp = (text) => refs(text, '## Next up', '## By domain');
-const domain = (text) => refs(text, '## By domain', '## Open');
+const nextUp = (text) => refs(text, '## 🎯 Next up', '## 🧭 By domain');
+const domain = (text) => refs(text, '## 🧭 By domain', '## 📝 Open');
 
 test('init creates an up-to-date backlog and never overwrites one', (t) => {
   const p = project(t);
@@ -62,7 +62,7 @@ test('every table reads high to low by score, with urgent items first', (t) => {
     '| ? | 3 | [Small](#small) | cleanup | S | L | — | — |',
   ], [detail(1, 'Big'), detail(2, 'Urgent'), detail(3, 'Small')]));
   p.run('refresh');
-  for (const part of [p.read().split('## By domain')[0], p.read().split('## By domain')[1]]) {
+  for (const part of [p.read().split('## 🧭 By domain')[0], p.read().split('## 🧭 By domain')[1]]) {
     assert.deepEqual([...part.matchAll(/^\| (\d+) \| \d+ \|/gm)].map((m) => Number(m[1])), [23, 15, 7]);
   }
   assert.deepEqual(nextUp(p.read()), [2, 1, 3]);
@@ -76,6 +76,17 @@ test('XL scores no effort points and loses ties to smaller items', (t) => {
   ], [detail(1, 'Huge'), detail(2, 'Needs huge', 1), detail(3, 'Tie')]));
   assert.equal(p.run('refresh').code, 0);
   assert.match(p.read(), /\| 11 \| 3 \| .*\n\| 11 \| 1 \| .*\| XL \|/);
+});
+
+test('refresh adds icons and dividers once, and matches a new backlog', (t) => {
+  const p = project(t);
+  p.run('init');
+  const current = p.read();
+  assert.equal(current.match(/^---$/gm).length, 3);
+  fs.writeFileSync(p.file, current.replace(/^## (🎯|🧭|📝) /gmu, '## ').replace('---\n\n', ''));
+  assert.equal(p.run('refresh').code, 0);
+  assert.equal(p.read(), current);
+  assert.match(p.run('refresh').out, /already up to date/);
 });
 
 test('refresh updates outdated rules text and keeps the project\'s own lines', (t) => {
@@ -101,7 +112,7 @@ test('urgency passes to blockers and clears when it no longer applies', (t) => {
   assert.match(urgent.read(), /\| 2 \| \[B\].*\| blocks 1 \|/);
   const calm = project(t, backlog(rows('—'), details));
   calm.run('refresh');
-  assert.doesNotMatch(calm.read().split('## Open')[0], /blocks/);
+  assert.doesNotMatch(calm.read().split('## 📝 Open')[0], /blocks/);
 });
 
 test('remove deletes the item and unblocks dependents', (t) => {
@@ -219,7 +230,7 @@ test('refresh leaves an older layout alone, and convert upgrades it', (t) => {
   assert.equal(p.run('convert').code, 0);
   const text = p.read();
   assert.deepEqual(nextUp(text), [2, 1]);
-  assert.ok(text.indexOf('## Next up') < text.indexOf('## Open') && text.indexOf('## Open') < text.indexOf('## Backlog rules'));
+  assert.ok(text.indexOf('## 🎯 Next up') < text.indexOf('## 📝 Open') && text.indexOf('## 📝 Open') < text.indexOf('## Backlog rules'));
   for (const kept of ['Rendered on the site.', '1. Our own steps.', '**Sequencing note:** gameplay first.', '| Phones | Waiting |', 'Big reason.', 'Small reason.', '## Content queue\n\nKeep me.', '| 15 | 2 | [Small](#small) | feature | S | H | — | — |']) assert.ok(text.includes(kept), kept);
   assert.doesNotMatch(text, /Known issues|\n---\n\n---/);
   assert.match(p.run('convert').out, /already up to date/);

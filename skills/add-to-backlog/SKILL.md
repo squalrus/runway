@@ -20,7 +20,7 @@ If BACKLOG.md does not exist, invoke `bootstrap-backlog` first without asking, t
 - **Type:** feature / improvement / bug / cleanup / known issue / limitation
 - **Effort:** S (single turn) / M (full session) / L (a few sessions, but fine to start as is) / XL (too big to start; needs splitting)
 - **Value:** H (high user impact) / M (moderate) / L (polish or upkeep)
-- **Domain:** the existing section under `## By domain` that fits best. Add a new one (there, plus a matching heading under `## Open`) only when none fits.
+- **Domain:** the existing section under `## 🧭 By domain` that fits best. Add a new one (there, plus a matching heading under `## 📝 Open`) only when none fits.
 - **Depends:** Refs of open items that must ship first, or `—`.
 - **Now:** a short reason (`security`, `broken`, `due YYYY-MM-DD`) only when the user or the facts show it can't wait; otherwise `—`.
 
@@ -36,7 +36,7 @@ Anchor slug: the title in lowercase, spaces → hyphens, dropping every characte
 
 If an existing item can't ship until this one does, add this Ref to that item's Depends cell.
 
-**4. Add a detail section** under the matching domain heading in `## Open`:
+**4. Add a detail section** under the matching domain heading in `## 📝 Open`:
 
 ```
 #### Title

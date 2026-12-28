@@ -31,7 +31,7 @@ Or auto-triggered by phrases like: "we should add dark mode someday", "save this
 | 14 | 12 | [CSV export for reports](#csv-export-for-reports) | Reports | M | H | — |
 | 7 | 4 | [Rename report tabs](#rename-report-tabs) | Reports | S | L | — |
 
-**And the detail section, under `## Open` → `### Reports`:**
+**And the detail section, under `## 📝 Open` → `### Reports`:**
 
 ```
 #### CSV export for reports

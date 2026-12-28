@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.4.2] — 2026-12-27
+
+### Changed
+
+- **Easier-to-scan backlog sections.** Next up, By domain, and Open now have icons, with a divider between every section. `/refresh-backlog` adds both to existing backlogs. (Ref 4; `scripts/backlog.mjs`)
+
 ## [1.4.1] — 2026-12-27
 
 ### Changed

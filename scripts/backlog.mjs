@@ -20,6 +20,8 @@ const COLUMNS = ['Score', 'Ref', 'Item', 'Type', 'Effort', 'Value', 'Depends', '
 const NONE = '—';
 const EMPTY = 'No open items.';
 const INTRO = 'Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-rules)';
+// "Backlog rules" has no icon: the intro links to it, and Markdown viewers disagree on links to headings with emoji.
+const TITLES = { next: '🎯 Next up', domains: '🧭 By domain', open: '📝 Open' };
 const TYPE_HEADINGS = {
   features: 'feature', improvements: 'improvement', bugs: 'bug', cleanup: 'cleanup',
   'known issues': 'known issue', limitations: 'limitation',
@@ -180,7 +182,8 @@ function fieldLine(lines, d, name) {
 
 function layoutOf(text) {
   const { before, parts } = split(text, 2);
-  const get = (re) => parts.find((p) => re.test(p.title));
+  // Icons are optional, so files written before they were added still match.
+  const get = (re) => parts.find((p) => re.test(p.title.replace(/^\p{Extended_Pictographic}\S*\s+/u, '')));
   return { before, parts, next: get(/^next up$/i), domains: get(/^by domain$/i), open: get(/^open$/i), rules: get(/^backlog rules$/i) };
 }
 
@@ -307,7 +310,11 @@ function refresh(text, changelog, report, { removed = [] } = {}) {
     if (n && !byRef.has(Number(n))) report.warnings.push(`Ref ${n} has a detail section (line "${headings(open).filter((h) => h.line < i).pop()?.text}") but no table row.`);
   });
 
-  doc.next.body = `\n${up}\n`;
+  doc.next.body = `\n${up}\n\n---\n`;
+  for (const k in TITLES) if (doc[k] && doc[k].title !== TITLES[k]) {
+    report.changes.push(`styled the "${doc[k].title}" heading`);
+    doc[k].title = TITLES[k];
+  }
   doc.domains.body = `\n${join(sections.before.trim(), sections.parts, 3)}`;
   if (doc.open) doc.open.body = open.join('\n');
   if (doc.rules) doc.rules.body = syncRules(doc.rules.body, report);
@@ -327,9 +334,9 @@ function join(before, parts, level) {
 function build({ intro, sections, open, others = [], notes, shipping }) {
   return `${[
     '# Backlog', INTRO, ...(intro ? [intro] : []),
-    '## Next up', EMPTY,
-    '## By domain', ...sections.flatMap((s) => [`### ${s.title}`, s.body || EMPTY]),
-    '---', '## Open', ...(open ? [open] : []),
+    `## ${TITLES.next}`, EMPTY,
+    '---', `## ${TITLES.domains}`, ...sections.flatMap((s) => [`### ${s.title}`, s.body || EMPTY]),
+    '---', `## ${TITLES.open}`, ...(open ? [open] : []),
     ...others.flatMap((s) => ['---', `## ${s.title}`, s.body]),
     '---', '## Backlog rules', SCORING, ...(notes ? ['### Project notes', notes] : []), '### Shipping a backlog item', shipping,
   ].join('\n\n')}\n`;
