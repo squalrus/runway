@@ -2,6 +2,14 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.4.4] — 2026-12-27
+
+### Added
+
+- **MIT license.** Runway now has a license, so it's clear you can use, change, and share it. (`LICENSE`, `.claude-plugin/plugin.json`)
+- **Marketplace setup for shared projects.** The README shows how to add the Runway marketplace to a project's settings, so Claude Code can offer the setup to people who clone it. This repo now does the same. (`README.md`, `.claude/settings.json`)
+- **Local testing instructions.** The README explains how to try changes to Runway from a clone. (`README.md`)
+
 ## [1.4.3] — 2026-12-27
 
 ### Changed

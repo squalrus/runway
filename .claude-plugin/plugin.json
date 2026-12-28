@@ -1,9 +1,10 @@
 {
   "name": "runway",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "Backlog and release workflow skills for Claude Code projects.",
   "author": {
     "name": "Chad Schulz"
   },
-  "repository": "https://github.com/squalrus/runway"
+  "repository": "https://github.com/squalrus/runway",
+  "license": "MIT"
 }

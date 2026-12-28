@@ -1,4 +1,12 @@
 {
+  "extraKnownMarketplaces": {
+    "runway": {
+      "source": {
+        "source": "github",
+        "repo": "squalrus/runway"
+      }
+    }
+  },
   "enabledPlugins": {
     "runway@runway": true
   }

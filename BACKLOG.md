@@ -4,7 +4,9 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ## 🎯 Next up
 
-No open items.
+| Score | Ref | Item | Domain | Effort | Value | Now |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9 | R6 | [List Runway in the plugin directory](#list-runway-in-the-plugin-directory) | Packaging & Docs | M | M | — |
 
 ---
 
@@ -16,7 +18,9 @@ No open items.
 
 ### Packaging & Docs
 
-No open items.
+| Score | Ref | Item | Type | Effort | Value | Depends | Now |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 9 | R6 | [List Runway in the plugin directory](#list-runway-in-the-plugin-directory) | improvement | M | M | — | — |
 
 ---
 
@@ -25,6 +29,18 @@ No open items.
 ### Skills
 
 ### Packaging & Docs
+
+#### List Runway in the plugin directory
+
+**Ref:** R6
+**Type:** improvement
+**Depends:** —
+**Why** — People could find Runway in the directory instead of needing to know its GitHub repo. The directory's checks currently reject it.
+**Notes:**
+- **Decide first:** the directory accepts scripts only from Verified organizations, and the skills depend on `scripts/backlog.mjs` for Refs, scores, sorting, and Next up. Either become a Verified organization (Anthropic chooses; see the directory's Help & appeals page) or replace the script with written rules, which is less reliable and loses most of the test coverage. Skipping the directory is the choice for now.
+- **Repo-only files:** `.claude/settings.json`, `CLAUDE.md`, and the tests are rejected too. Move the plugin into a subfolder, point `source` in `marketplace.json` at it, submit that folder, and update the paths in the tests, CLAUDE.md, and README.
+- **Tool grants:** without verification, `allowed-tools` can list only Read, Grep, Glob, and LS. Removing the `backlog.mjs` grant from the five skills that have it means users may get permission prompts (`LOCAL_CODE_TOOL_GRANT`).
+- The missing license (`LICENSE_MISSING`) was fixed in 1.4.4.
 
 ---
 
