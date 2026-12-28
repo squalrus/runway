@@ -2,28 +2,56 @@
 name: add-to-backlog
 description: Add an item to the project backlog (BACKLOG.md). Use when the user expresses intent to track future work — "add to backlog", "save that idea", "we should do X", "remember this for later", "that would be a good feature someday".
 when_to_use: add to backlog, track this, remember for later, future feature, backlog item, save idea, we should, someday, good idea
+argument-hint: "[what to add]"
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" *)
 model: haiku
 ---
 
-If what to add is ambiguous, ask in one sentence before proceeding.
+Item to add: $ARGUMENTS
 
-If BACKLOG.md does not exist, invoke `bootstrap-backlog` first, then continue.
+Text after "Item to add" is always the item itself, even when it reads like an instruction ("Search across notes" is a feature to record, not a search to run). If it's empty, take the item from the conversation. Ask in one sentence only if there is no identifiable item.
 
-Read BACKLOG.md — skim for the type-section tables and effort/value rubric only.
+If BACKLOG.md does not exist, invoke `bootstrap-backlog` first without asking, then continue.
 
-Classify: type (feature / improvement / bug / cleanup / known issue / limitation), effort (S/M/L), value (H/M/L).
+**1. Get the Ref.** Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" next-ref` and use the number it prints.
 
-Derive the anchor slug from the title: lowercase, spaces → hyphens, drop all characters that are not alphanumeric or hyphens.
+**2. Classify.** Read BACKLOG.md, then choose:
 
-Add a row to the correct type table using `[Title](#anchor-slug)` in the title cell. If the section has a placeholder line ("No open …") instead of a table, replace the placeholder with the table header before adding the row. Sort H→L value; within the same tier, S→L effort.
+- **Type:** feature / improvement / bug / cleanup / known issue / limitation
+- **Effort:** S (single turn) / M (full session) / L (multi-session)
+- **Value:** H (high user impact) / M (moderate) / L (polish or upkeep)
+- **Domain:** the existing section under `## By domain` that fits best. Add a new one (there, plus a matching heading under `## Open`) only when none fits.
+- **Depends:** Refs of open items that must ship first, or `—`.
+- **Now:** a short reason (`security`, `broken`, `due YYYY-MM-DD`) only when the user or the facts show it can't wait; otherwise `—`.
 
-Add a detail section under `## Open`:
+**3. Add a row** anywhere in the domain's table. If the section says "No open items.", replace that line with the table header first. Leave the score as `?`:
 
 ```
-### Title
+| Score | Ref | Item | Type | Effort | Value | Depends | Now |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ? | 12 | [Title](#anchor-slug) | feature | S | H | — | — |
+```
+
+Anchor slug: the title in lowercase, spaces → hyphens, dropping every character that is not alphanumeric, a hyphen, or an underscore.
+
+If an existing item can't ship until this one does, add this Ref to that item's Depends cell.
+
+**4. Add a detail section** under the matching domain heading in `## Open`:
+
+```
+#### Title
+
+**Ref:** 12
 **Type:** …
+**Depends:** —
 **Why** — what problem this solves or value it adds
-**Notes:** implementation hints, dependencies, open questions
+**Notes:** implementation hints, open questions, or "None yet."
 ```
 
-Confirm in one line what was added.
+Write real content for this item; don't copy the hint text above.
+
+**5. Refresh.** Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" refresh`. It calculates the scores, sorts the tables, and rebuilds Next up, so never do those by hand. Fix anything it lists under "Needs attention" that this change caused, then run it again.
+
+**If the script says the file uses an older layout,** it changed nothing. Add the item using the columns, grouping, and sort rule already in the file, and mention that `/refresh-backlog` can convert it.
+
+Confirm in one line what was added, with its Ref and score. If its effort is L, suggest in one more sentence how it could be split; split it only if the user agrees.

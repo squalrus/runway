@@ -1,14 +1,10 @@
 ---
 name: ship-from-backlog
-description: Ship a backlog item — create a version branch, write the changelog entry, bump the version, build, commit, and push. Use when the user signals readiness to release -  "ready to commit", "ship this", "let's push", "time to release", "I'm done with X".
+description: Ship a backlog item — create a version branch, write the changelog entry, bump the version, build, commit, push, and open a PR. Use when the user signals readiness to release — "ready to commit", "ship this", "let's push", "time to release", "I'm done with X".
 when_to_use: ready to commit, ship this, push it, time to release, let's release, done with, commit and push, ship it, release this, I'm done
+argument-hint: "[item title or Ref]"
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" *)
 model: haiku
-metadata:
-  dependencies:
-    - name: GitHub CLI
-      command: gh
-      install: https://cli.github.com
-      reason: opens pull requests via `gh pr create`
 ---
 
 If what's shipping isn't clear from context, ask in one sentence before proceeding.
@@ -22,7 +18,7 @@ Before starting the automated branch/commit/push/PR sequence, ask the user wheth
 **Steps — run in order, do not skip:**
 
 1. If CHANGELOG.md does not exist, invoke `bootstrap-changelog` first. Read CLAUDE.md for the `## Version tracking` section to determine where the version is stored. Then read the current version from the appropriate source:
-   - `package.json` → `"version"` field
+   - A file CLAUDE.md names, such as `package.json` → its version field
    - `VERSION` file → file contents
    - CHANGELOG.md only → latest `## [X.Y.Z]` heading (or `0.0.0` if no entries yet)
 
@@ -36,21 +32,23 @@ Before starting the automated branch/commit/push/PR sequence, ask the user wheth
    ```
    ## [X.Y.Z] — YYYY-MM-DD
    ### Added / Changed / Fixed / Removed
-   - **Name.** User-facing summary of what changed and why. (`src/file.tsx`, …)
+   - **Name.** User-facing summary of what changed and why. (Ref 12; `src/file.tsx`, …)
    ```
-   Only include subsections with entries. Use today's date. Cover *every* shipping change here — both the backlog item(s) being shipped and any other classified changes found in the diff that weren't tracked as backlog entries — grouped into the right Added/Changed/Fixed/Removed subsection alongside them.
+   Only include subsections with entries. Use today's date. Include the item's Ref if it has one, so `add-to-backlog` never reuses it. Cover *every* shipping change here — both the backlog item(s) being shipped and any other classified changes found in the diff that weren't tracked as backlog entries — grouped into the right Added/Changed/Fixed/Removed subsection alongside them.
 
-5. **BACKLOG.md** — remove the item's table row (the title cell may be a `[Title](#anchor)` link — match on the display text) and its detail section. If removing the row leaves the table empty (only the header row remains), replace the entire table with a placeholder line matching the section: "No open feature items." / "No open improvement items." / "No open known issues." / "No open limitations." Keep the section heading. Touch nothing else.
+5. **BACKLOG.md** — for each item being shipped, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" remove <Ref>`. It removes the row and detail section, unblocks items that were waiting on it, and updates scores, order, and Next up, so don't edit those by hand.
+
+   If it reports an older layout, it changed nothing: remove the item's table row (match on the display text) and its detail section yourself. If that leaves the table empty, replace it with the placeholder wording the file already uses. Keep the section heading, and touch nothing else.
 
 6. **Docs** — update only where reality changed: CLAUDE.md (new patterns/gotchas), CONTRIBUTING.md (schema/RLS/env/scripts), README.md (user-visible changes), FAQ/Privacy/Terms/Press (copy claims), robots.txt (new routes). Skip if none apply.
 
 7. Bump the version in whichever location CLAUDE.md documents:
-   - `package.json` → set the `"version"` field only
+   - A file CLAUDE.md names, such as `package.json` → set the version field only (in every file it lists)
    - `VERSION` file → overwrite with the new version string only
    - CHANGELOG.md only → skip this step; the new entry added in step 4 is the version record
 
-8. `npm run build` — fix any errors before continuing. Do not commit a broken build.
+8. Run the project's build or check command (from CLAUDE.md or its manifest, such as `npm run build`; skip if it has none) — fix any errors before continuing. Do not commit a broken build.
 
 9. Stage all changed files. Commit: `git commit -m "vX.Y.Z — short description"`
 
-10. `git push -u origin vX.Y.Z`. Then run `gh --version` to check whether GitHub CLI is installed. If the command fails, inform the user that opening a PR requires GitHub CLI (https://cli.github.com) and stop here. If available, run `gh pr create --base main --fill` to open the pull request.
+10. `git push -u origin vX.Y.Z`, then `gh pr create --base main --fill`. Assume `gh` is installed and signed in: don't check for it or ask first. If the command fails, report its error. Finish with the PR link.

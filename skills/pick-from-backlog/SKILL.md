@@ -2,23 +2,33 @@
 name: pick-from-backlog
 description: Pick an item (or items) from the backlog (BACKLOG.md) and start implementing it. Use when the user wants to start work on backlog work — "what should I work on next", "let's pick something from the backlog", "start on X", "pick a backlog item".
 when_to_use: pick from backlog, what's next, what should I work on, start on, let's build, work on this, implement from backlog, next backlog item, pick something to build
+argument-hint: "[item title or Ref]"
+allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" *)
 ---
 
 If BACKLOG.md does not exist, tell the user there's nothing to pick from yet and stop — suggest `add-to-backlog` once they have ideas worth tracking.
 
-Read BACKLOG.md in full: the type-section tables (for the suggested execution order — H→L value, then S→L effort within tier) and the `## Open` detail sections (for **Why** / **Notes**).
+Read BACKLOG.md in full: the tables and the sort rule the file documents (by default: Now items first, then score high→low, then effort S→L, then value H→L, then fewest dependencies) and the `## Open` detail sections (for **Why** / **Notes**).
 
 **Selecting the item:**
-- If the user named a specific item, or it's clear from context which one(s) they mean, locate it by title match across the tables and detail sections.
-- Otherwise, propose 2-3 candidates ranked by the backlog's own ordering. For each, give type, effort, value, and a one-line "why" so the user can choose with real information. Wait for their pick — do not assume which one to start.
+- If the user named a specific item, or it's clear from context which one(s) they mean, locate it by title or Ref across the tables and detail sections.
+- Otherwise, propose 2-3 candidates from the top of the Next up list. If the backlog has no such list, rank across all tables by its sort rule, skipping items whose Depends lists something still open. For each, give score and Now reason (if the backlog has them), type, effort, value, and a one-line "why" so the user can choose with real information. Wait for their pick — do not assume which one to start.
 - The user may pick more than one related item to implement together; treat that as a single scope once confirmed.
+- If the chosen item depends on something still open, say so and suggest starting with that instead.
 
 **Briefing before writing code:**
 Summarize the chosen item's **Why** and **Notes** back to the user in a sentence or two so you're aligned on scope before starting. If Notes surfaces open questions or dependencies, resolve those with the user now rather than guessing mid-implementation.
 
+**Splitting large items:**
+If the chosen item's effort is L, propose splitting it into S and M items before writing code, and wait for the user's answer. If they'd rather not split, start it as is. If they agree, update BACKLOG.md:
+- Add each piece as its own row (score `?`) and detail section, with "Split from Ref N" in its Notes. The first new Ref is the number printed by `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" next-ref`; count up from there. Carry over the original's Now reason and Depends where they apply.
+- Point anything that depended on the original at the pieces it needs.
+- Remove the original with `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" remove N`. This also updates scores, order, and Next up. If it reports an older layout, make those changes by hand.
+- Start with the first unblocked piece.
+
 **Starting the work:**
-- Break the item into concrete implementation steps with TodoWrite if it's larger than a single change.
+- Break the item into concrete implementation steps in a task list if it's larger than a single change.
 - Implement on the current branch. This skill does not create release branches or touch versioning — `ship-from-backlog` handles that when the work is ready to ship.
-- Leave the BACKLOG.md entry in place; it's removed when the item ships, not when work starts.
+- Apart from a split, leave the BACKLOG.md entry in place; it's removed when the item ships, not when work starts.
 
 State in one line which item you're starting and what the first concrete step is.

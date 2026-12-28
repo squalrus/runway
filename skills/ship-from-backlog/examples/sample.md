@@ -21,17 +21,17 @@ Or auto-triggered by: "ship this", "let's push", "ready to commit", "I'm done wi
    ```
    ## [0.4.0] — 2026-06-04
    ### Added
-   - **CSV Export for Reports.** Users can now download report data as a .csv file from the Reports page toolbar.
+   - **CSV Export for Reports.** Users can now download report data as a .csv file from the Reports page toolbar. (Ref 12)
    ```
-3. Removes the item's row and detail section from BACKLOG.md.
+3. Removes the item's row and detail section from BACKLOG.md, and its Ref from other items' Depends. Then updates scores and Next up.
 4. Updates any docs where reality changed (README, etc.).
 5. Bumps `"version"` in package.json to `"0.4.0"`.
-6. Runs `npm run build` — fixes errors if any.
+6. Runs the project's build, here `npm run build`, — fixes errors if any.
 7. `git commit -m "v0.4.0 — CSV export for reports"`
-8. `git push -u origin v0.4.0` — stops here, no PR.
+8. `git push -u origin v0.4.0`, then `gh pr create --base main --fill`, and shares the PR link.
 
 ## Notes
 
 - If CHANGELOG.md is missing, `bootstrap-changelog` is called first.
 - Semver rule: feature → minor; bug/improvement/cleanup → patch; breaking → major.
-- The skill stops after push. Opening a PR is a separate manual step.
+- Assumes the GitHub CLI (`gh`) is installed and signed in.

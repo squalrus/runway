@@ -1,0 +1,13 @@
+{
+  "workbench.colorCustomizations": {
+    "titleBar.activeBackground": "#b3470f",
+    "titleBar.activeForeground": "#ffffff",
+    "titleBar.inactiveBackground": "#7d320b",
+    "titleBar.inactiveForeground": "#cccccc",
+    "activityBar.background": "#7d320b",
+    "activityBar.foreground": "#ffffff",
+    "statusBar.background": "#b3470f",
+    "statusBar.foreground": "#ffffff"
+  },
+  "window.title": "🛫 Runway — ${activeEditorShort}"
+}
