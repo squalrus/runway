@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.4.3] — 2026-12-27
+
+### Changed
+
+- **Refs start with R.** Refs now read `R12` instead of `12`, so they don't look like scores. The numbers stay the same, plain numbers still work, and `/refresh-backlog` adds the prefix to existing backlogs. (Ref R1; `scripts/backlog.mjs`, `skills/add-to-backlog/SKILL.md`, `skills/ship-from-backlog/SKILL.md`)
+
 ## [1.4.2] — 2026-12-27
 
 ### Changed

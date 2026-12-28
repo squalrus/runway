@@ -32,9 +32,9 @@ Before starting the automated branch/commit/push/PR sequence, ask the user wheth
    ```
    ## [X.Y.Z] — YYYY-MM-DD
    ### Added / Changed / Fixed / Removed
-   - **Name.** User-facing summary of what changed and why. (Ref 12; `src/file.tsx`, …)
+   - **Name.** User-facing summary of what changed and why. (Ref R12; `src/file.tsx`, …)
    ```
-   Only include subsections with entries. Use today's date. Include the item's Ref if it has one, so `add-to-backlog` never reuses it. Cover *every* shipping change here — both the backlog item(s) being shipped and any other classified changes found in the diff that weren't tracked as backlog entries — grouped into the right Added/Changed/Fixed/Removed subsection alongside them.
+   Only include subsections with entries. Use today's date. Include the item's Ref if it has one, keeping the word "Ref" in front of it, so `add-to-backlog` never reuses it. Cover *every* shipping change here — both the backlog item(s) being shipped and any other classified changes found in the diff that weren't tracked as backlog entries — grouped into the right Added/Changed/Fixed/Removed subsection alongside them.
 
 5. **BACKLOG.md** — for each item being shipped, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" remove <Ref>`. It removes the row and detail section, unblocks items that were waiting on it, and updates scores, order, and Next up, so don't edit those by hand.
 

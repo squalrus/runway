@@ -4,9 +4,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ## 🎯 Next up
 
-| Score | Ref | Item | Domain | Effort | Value | Now |
-| --- | --- | --- | --- | --- | --- | --- |
-| 5 | 1 | [Prefix Refs so they don't compete with scores](#prefix-refs-so-they-dont-compete-with-scores) | Skills | M | L | — |
+No open items.
 
 ---
 
@@ -14,9 +12,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ### Skills
 
-| Score | Ref | Item | Type | Effort | Value | Depends | Now |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 5 | 1 | [Prefix Refs so they don't compete with scores](#prefix-refs-so-they-dont-compete-with-scores) | improvement | M | L | — | — |
+No open items.
 
 ### Packaging & Docs
 
@@ -27,14 +23,6 @@ No open items.
 ## 📝 Open
 
 ### Skills
-
-#### Prefix Refs so they don't compete with scores
-
-**Ref:** 1
-**Type:** improvement
-**Depends:** —
-**Why** — In the tables, the bare Ref number sits right beside the score, so the two can be misread as one value. A short prefix (for example `R1` or `B1`) makes the Ref easy to tell apart.
-**Notes:** Open question: which prefix, `R` or `B`. The prefix is display only. The stored number stays the permanent ID, so `scripts/backlog.mjs` must still parse Refs and Depends cells that carry the prefix, and must accept bare numbers in older backlogs. Also update the table examples in the skill docs and `tests/backlog.test.mjs`.
 
 ### Packaging & Docs
 
@@ -47,12 +35,12 @@ No open items.
 Items are grouped by primary domain, with one table per domain covering every item type.
 
 - **Score**: (value points × 2) + effort points + 1 for each open item that lists this one under Depends + 20 if Now is set. Higher goes first.
-- **Ref**: a permanent ID assigned in the order items were added. Never renumber or reuse one.
+- **Ref**: a permanent ID such as `R12`, assigned in the order items were added. Never renumber or reuse one.
 - **Type**: feature | improvement | bug | cleanup | known issue | limitation
 - **Effort**: S = single turn (5), M = full session (3), L = a few sessions (1), XL = too big to start; split it first (0)
 - **Value**: H = high user impact (5), M = moderate (3), L = polish / upkeep (1)
 - **Depends**: Ref(s) of other open backlog items that must ship first, or `—`. An item with anything here is blocked.
-- **Now**: a short reason the item can't wait, such as `security`, `broken`, or `due 2027-01-15`; otherwise `—`. If a Now item is blocked, the items blocking it become Now too (`blocks 12`).
+- **Now**: a short reason the item can't wait, such as `security`, `broken`, or `due 2027-01-15`; otherwise `—`. If a Now item is blocked, the items blocking it become Now too (`blocks R12`).
 - **Sort rule**: score (high→low), then effort (S→XL), then value (H→L), then number of dependencies (fewest first). Applied within each domain table.
 - **Next up**: the first five unblocked items across all domains, by the same sort rule.
 - **Large items**: L items can be started as they are. Split an XL item into S, M, and L items before starting it, so each piece gets its own score.

@@ -13,7 +13,7 @@ Text after "Item to add" is always the item itself, even when it reads like an i
 
 If BACKLOG.md does not exist, invoke `bootstrap-backlog` first without asking, then continue.
 
-**1. Get the Ref.** Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" next-ref` and use the number it prints.
+**1. Get the Ref.** Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" next-ref` and use the Ref it prints, such as `R12`.
 
 **2. Classify.** Read BACKLOG.md, then choose:
 
@@ -29,7 +29,7 @@ If BACKLOG.md does not exist, invoke `bootstrap-backlog` first without asking, t
 ```
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ? | 12 | [Title](#anchor-slug) | feature | S | H | — | — |
+| ? | R12 | [Title](#anchor-slug) | feature | S | H | — | — |
 ```
 
 Anchor slug: the title in lowercase, spaces → hyphens, dropping every character that is not alphanumeric, a hyphen, or an underscore.
@@ -41,7 +41,7 @@ If an existing item can't ship until this one does, add this Ref to that item's 
 ```
 #### Title
 
-**Ref:** 12
+**Ref:** R12
 **Type:** …
 **Depends:** —
 **Why** — what problem this solves or value it adds

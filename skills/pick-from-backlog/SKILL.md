@@ -21,9 +21,9 @@ Summarize the chosen item's **Why** and **Notes** back to the user in a sentence
 
 **Splitting XL items:**
 If the chosen item's effort is XL, propose splitting it into S, M, and L items before writing code, and wait for the user's answer. If they'd rather not split, start it as is. Start L items without proposing a split. If they agree, update BACKLOG.md:
-- Add each piece as its own row (score `?`) and detail section, with "Split from Ref N" in its Notes. The first new Ref is the number printed by `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" next-ref`; count up from there. Carry over the original's Now reason and Depends where they apply.
+- Add each piece as its own row (score `?`) and detail section, with "Split from Ref RN" in its Notes (N is the original's number). The first new Ref is the one printed by `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" next-ref`; count up from there. Carry over the original's Now reason and Depends where they apply.
 - Point anything that depended on the original at the pieces it needs.
-- Remove the original with `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" remove N`. This also updates scores, order, and Next up. If it reports an older layout, make those changes by hand.
+- Remove the original with `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" remove RN`. This also updates scores, order, and Next up. If it reports an older layout, make those changes by hand.
 - Start with the first unblocked piece.
 
 **Starting the work:**

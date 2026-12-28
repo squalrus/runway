@@ -31,12 +31,12 @@ const SCORING = `### Scoring and order
 Items are grouped by primary domain, with one table per domain covering every item type.
 
 - **Score**: (value points × 2) + effort points + 1 for each open item that lists this one under Depends + 20 if Now is set. Higher goes first.
-- **Ref**: a permanent ID assigned in the order items were added. Never renumber or reuse one.
+- **Ref**: a permanent ID such as \`R12\`, assigned in the order items were added. Never renumber or reuse one.
 - **Type**: feature | improvement | bug | cleanup | known issue | limitation
 - **Effort**: S = single turn (5), M = full session (3), L = a few sessions (1), XL = too big to start; split it first (0)
 - **Value**: H = high user impact (5), M = moderate (3), L = polish / upkeep (1)
 - **Depends**: Ref(s) of other open backlog items that must ship first, or \`—\`. An item with anything here is blocked.
-- **Now**: a short reason the item can't wait, such as \`security\`, \`broken\`, or \`due 2027-01-15\`; otherwise \`—\`. If a Now item is blocked, the items blocking it become Now too (\`blocks 12\`).
+- **Now**: a short reason the item can't wait, such as \`security\`, \`broken\`, or \`due 2027-01-15\`; otherwise \`—\`. If a Now item is blocked, the items blocking it become Now too (\`blocks R12\`).
 - **Sort rule**: score (high→low), then effort (S→XL), then value (H→L), then number of dependencies (fewest first). Applied within each domain table.
 - **Next up**: the first five unblocked items across all domains, by the same sort rule.
 - **Large items**: L items can be started as they are. Split an XL item into S, M, and L items before starting it, so each piece gets its own score.
@@ -56,12 +56,12 @@ class BacklogError extends Error {
 
 /** Bring the calculated rules in a project's file up to date, leaving its own lines and Type list alone. */
 function syncRules(body, report) {
-  const label = (l) => l.match(/^- \*\*([^*]+)\*\*:/)?.[1];
-  const current = new Map(SCORING.split('\n').filter((l) => label(l) && label(l) !== 'Type').map((l) => [label(l), l]));
+  const ruleName = (l) => l.match(/^- \*\*([^*]+)\*\*:/)?.[1];
+  const current = new Map(SCORING.split('\n').filter((l) => ruleName(l) && ruleName(l) !== 'Type').map((l) => [ruleName(l), l]));
   const sections = split(body, 3);
   const scoring = sections.parts.find((p) => /^scoring and order$/i.test(p.title));
   if (!scoring) return body;
-  const updated = scoring.body.split('\n').map((l) => current.get(label(l)) ?? l).join('\n');
+  const updated = scoring.body.split('\n').map((l) => current.get(ruleName(l)) ?? l).join('\n');
   if (updated === scoring.body) return body;
   scoring.body = updated;
   report.changes.push('updated the scoring rules text');
@@ -103,6 +103,12 @@ const tidy = (s) => s.replace(/^\s*\n/, '').replace(/(\n\s*(-{3,})?\s*)+$/, '').
 const refsIn = (s) => [...new Set((s.match(/\d+/g) || []).map(Number))];
 /** Refs in a Depends value, ignoring notes in parentheses such as "151 (phase 1 only)". */
 const dependsIn = (s) => refsIn(s.replace(/\([^)]*\)/g, ''));
+/** Refs are written "R12"; plain numbers from older files are still read. */
+const label = (n) => `R${n}`;
+const labels = (ns) => ns.map(label).join(', ');
+/** Add the prefix to the Refs in a Depends value, leaving notes in parentheses alone. */
+const prefixed = (s) => s.replace(/\([^)]*\)|\bR?(\d+)/gi, (m, n) => (n ? label(n) : m));
+const REF_LINE = /^\*\*Ref:?\*\*:?\s*R?(\d+)\s*$/i;
 const sameRefs = (a, b) => [...a].sort().join() === [...b].sort().join();
 const itemTitle = (cell) => (cell.match(/^\[(.*)\]\([^)]*\)$/)?.[1] ?? cell).trim();
 const norm = (s) => s.replace(/\\(.)/g, '$1').replace(/[`*_]/g, '').trim().toLowerCase();
@@ -110,10 +116,10 @@ const cells = (row) => row.trim().replace(/^\|/, '').replace(/(?<!\\)\|\s*$/, ''
 const row = (values) => `| ${values.join(' | ')} |`;
 const table = (cols, rows) => [row(cols), row(cols.map(() => '---')), ...rows.map(row)].join('\n');
 
-/** Every Ref mentioned as "Ref 12" or "Refs 3, 4". */
+/** Every Ref mentioned as "Ref R12", "Refs R3, R4", or without the prefix. "R2" alone doesn't count: it could be anything. */
 function mentionedRefs(text) {
   const out = new Set();
-  for (const m of text.matchAll(/\bRefs?\b[:*\s#]*(\d+(?:(?:\s*,\s*|\s+and\s+|\s*&\s*)\d+\b)*)/gi)) refsIn(m[1]).forEach((n) => out.add(n));
+  for (const m of text.matchAll(/\bRefs?\b[:*\s#]*(R?\d+(?:(?:\s*,\s*|\s+and\s+|\s*&\s*)R?\d+\b)*)/gi)) refsIn(m[1]).forEach((n) => out.add(n));
   return out;
 }
 
@@ -134,7 +140,7 @@ function parseSection(section, fallbackType) {
       const raw = Object.fromEntries(cols.map((c, n) => [c, values[n]]));
       const it = {
         domain: section.title, raw, cell: raw.Item, title: itemTitle(raw.Item),
-        ref: /^\d+$/.test(raw.Ref ?? '') ? Number(raw.Ref) : null,
+        ref: /^R?\d+$/i.test(raw.Ref ?? '') ? refsIn(raw.Ref)[0] : null,
         type: raw.Type || fallbackType || '',
         effort: raw.Effort.toUpperCase(), value: raw.Value.toUpperCase(),
         depends: 'Depends' in raw ? dependsIn(raw.Depends) : null,
@@ -163,7 +169,7 @@ function findDetail(lines, item, refs = true) {
   if (refs && item.ref) {
     for (let i = 0; i < hs.length; i++) {
       const stop = hs[i + 1] ? hs[i + 1].line : lines.length;
-      if (lines.slice(hs[i].line + 1, stop).some((l) => l.match(/^\*\*Ref:?\*\*:?\s*(\d+)\s*$/)?.[1] === String(item.ref))) return range(i);
+      if (lines.slice(hs[i].line + 1, stop).some((l) => Number(l.match(REF_LINE)?.[1]) === item.ref)) return range(i);
     }
   }
   const byTitle = hs.map((h, i) => ({ h, i })).filter(({ h }) => norm(h.text) === norm(item.title)).sort((a, b) => b.h.level - a.h.level);
@@ -199,7 +205,7 @@ function refresh(text, changelog, report, { removed = [] } = {}) {
   const seen = new Set();
   for (const it of items) {
     if (it.ref === null) continue;
-    if (seen.has(it.ref)) throw new BacklogError(`Ref ${it.ref} is used by more than one item. Give one of them a new Ref (next-ref prints it).`);
+    if (seen.has(it.ref)) throw new BacklogError(`${label(it.ref)} is used by more than one item. Give one of them a new Ref (next-ref prints it).`);
     seen.add(it.ref);
   }
   let next = nextRef(text, changelog);
@@ -210,7 +216,7 @@ function refresh(text, changelog, report, { removed = [] } = {}) {
     const known = l < 0 ? null : refsIn(open[l])[0];
     it.ref = known && !seen.has(known) ? known : next++;
     seen.add(it.ref);
-    report.changes.push(`"${it.title}" is Ref ${it.ref}`);
+    report.changes.push(`"${it.title}" is ${label(it.ref)}`);
   }
   const byRef = new Map(items.map((it) => [it.ref, it]));
 
@@ -223,10 +229,10 @@ function refresh(text, changelog, report, { removed = [] } = {}) {
       it.depends = l < 0 ? [] : dependsIn(open[l].match(field('Depends'))[1]);
     }
     it.depends = it.depends.filter((n) => {
-      if (n === it.ref) { report.changes.push(`Ref ${it.ref} no longer depends on itself`); return false; }
+      if (n === it.ref) { report.changes.push(`${label(it.ref)} no longer depends on itself`); return false; }
       if (byRef.has(n)) return true;
-      if (removed.includes(n) || shipped.has(n)) { report.changes.push(`Ref ${it.ref} no longer depends on ${n} (${removed.includes(n) ? 'removed' : 'shipped'})`); return false; }
-      report.warnings.push(`Ref ${it.ref} depends on ${n}, which isn't in the backlog or the changelog. It stays blocked until that's fixed.`);
+      if (removed.includes(n) || shipped.has(n)) { report.changes.push(`${label(it.ref)} no longer depends on ${label(n)} (${removed.includes(n) ? 'removed' : 'shipped'})`); return false; }
+      report.warnings.push(`${label(it.ref)} depends on ${label(n)}, which isn't in the backlog or the changelog. It stays blocked until that's fixed.`);
       return true;
     });
   }
@@ -234,14 +240,14 @@ function refresh(text, changelog, report, { removed = [] } = {}) {
     const queue = [...it.depends], visited = new Set();
     while (queue.length) {
       const n = queue.pop();
-      if (n === it.ref) { report.warnings.push(`Ref ${it.ref} depends on itself through other items, so none of them can start.`); break; }
+      if (n === it.ref) { report.warnings.push(`${label(it.ref)} depends on itself through other items, so none of them can start.`); break; }
       if (!visited.has(n)) { visited.add(n); queue.push(...(byRef.get(n)?.depends ?? [])); }
     }
   }
 
   // Now: rebuild every "blocks N" reason from the items that are urgent in their own right.
   const before = new Map(items.map((it) => [it, it.now]));
-  for (const it of items) if (/^blocks\s+\d+(\s*,\s*\d+)*$/i.test(it.now)) it.now = '';
+  for (const it of items) if (/^blocks\s+R?\d+(\s*,\s*R?\d+)*$/i.test(it.now)) it.now = '';
   const own = new Set(items.filter((it) => it.now));
   for (let changed = true; changed;) {
     changed = false;
@@ -251,18 +257,20 @@ function refresh(text, changelog, report, { removed = [] } = {}) {
     }
   }
   const dependents = (it) => items.filter((o) => o.depends.includes(it.ref));
-  for (const it of items) if (it.now && !own.has(it)) it.now = `blocks ${dependents(it).filter((o) => o.now).map((o) => o.ref).sort((a, b) => a - b).join(', ')}`;
-  for (const it of items) if (before.get(it) !== it.now) report.changes.push(`Ref ${it.ref} Now: ${before.get(it) || NONE} → ${it.now || NONE}`);
+  for (const it of items) if (it.now && !own.has(it)) it.now = `blocks ${labels(dependents(it).filter((o) => o.now).map((o) => o.ref).sort((a, b) => a - b))}`;
+  for (const it of items) if (prefixed(before.get(it)) !== prefixed(it.now)) report.changes.push(`${label(it.ref)} Now: ${before.get(it) || NONE} → ${it.now || NONE}`);
+
+  if (items.some((it) => /^\d+$/.test(it.raw.Ref ?? ''))) report.changes.push('added the R prefix to Refs');
 
   // Scores and order.
   for (const it of items) {
     it.score = POINTS.value[it.value] * 2 + POINTS.effort[it.effort] + dependents(it).length + (it.now ? URGENT : 0);
-    if (it.raw.Score !== String(it.score)) report.changes.push(`Ref ${it.ref} score: ${it.raw.Score || 'none'} → ${it.score}`);
+    if (it.raw.Score !== String(it.score)) report.changes.push(`${label(it.ref)} score: ${it.raw.Score || 'none'} → ${it.score}`);
   }
   const order = (a, b) => b.score - a.score || EFFORTS.indexOf(a.effort) - EFFORTS.indexOf(b.effort)
     || 'HML'.indexOf(a.value) - 'HML'.indexOf(b.value) || a.depends.length - b.depends.length || a.ref - b.ref;
-  const show = (it) => ({ Score: it.score, Ref: it.ref, Item: it.cell, Type: it.type || NONE, Effort: it.effort, Value: it.value,
-    Depends: !it.depends.length ? NONE : it.raw.Depends && sameRefs(dependsIn(it.raw.Depends), it.depends) ? it.raw.Depends : it.depends.join(', '), Now: it.now || NONE, Domain: it.domain });
+  const show = (it) => ({ Score: it.score, Ref: label(it.ref), Item: it.cell, Type: it.type || NONE, Effort: it.effort, Value: it.value,
+    Depends: !it.depends.length ? NONE : it.raw.Depends && sameRefs(dependsIn(it.raw.Depends), it.depends) ? prefixed(it.raw.Depends) : labels(it.depends), Now: it.now || NONE, Domain: it.domain });
 
   sections.parts.forEach((s, i) => {
     const p = parsed[i];
@@ -279,19 +287,20 @@ function refresh(text, changelog, report, { removed = [] } = {}) {
   const top = items.filter((it) => !it.depends.length).sort(order).slice(0, 5);
   const upCols = ['Score', 'Ref', 'Item', 'Domain', 'Effort', 'Value', 'Now'];
   const up = top.length ? table(upCols, top.map((it) => upCols.map((c) => show(it)[c]))) : items.length ? 'Every open item is blocked.' : EMPTY;
-  report.next = top.map((it) => `${it.ref} (${it.score})`);
+  report.next = top.map((it) => `${label(it.ref)} (${it.score})`);
 
   // Keep each detail section's Ref and Depends in step with its row.
   for (const it of items) {
     let d = findDetail(open, it);
-    if (!d) { report.warnings.push(`Ref ${it.ref} "${it.title}" has no detail section under Open.`); continue; }
+    if (!d) { report.warnings.push(`${label(it.ref)} "${it.title}" has no detail section under Open.`); continue; }
     const typeAt = fieldLine(open, d, 'Type');
-    if (fieldLine(open, d, 'Ref') < 0) {
-      if (typeAt >= 0) open.splice(typeAt, 0, `**Ref:** ${it.ref}`);
-      else open.splice(d.start + 1, 0, ...(open[d.start + 1]?.trim() ? [`**Ref:** ${it.ref}`] : ['', `**Ref:** ${it.ref}`]));
+    const refAt = fieldLine(open, d, 'Ref'), refLine = `**Ref:** ${label(it.ref)}`;
+    if (refAt < 0) {
+      if (typeAt >= 0) open.splice(typeAt, 0, refLine);
+      else open.splice(d.start + 1, 0, ...(open[d.start + 1]?.trim() ? [refLine] : ['', refLine]));
       d = findDetail(open, it);
-    }
-    const want = it.depends.length ? it.depends.join(', ') : NONE;
+    } else if (REF_LINE.test(open[refAt])) open[refAt] = refLine;
+    const want = it.depends.length ? labels(it.depends) : NONE;
     const at = fieldLine(open, d, 'Depends');
     if (at < 0) {
       const after = Math.max(fieldLine(open, d, 'Type'), fieldLine(open, d, 'Ref'));
@@ -300,14 +309,14 @@ function refresh(text, changelog, report, { removed = [] } = {}) {
       const had = open[at].match(field('Depends'))[1];
       if (!sameRefs(dependsIn(had), it.depends)) {
         open[at] = `**Depends:** ${want}`;
-        report.changes.push(`Ref ${it.ref} detail Depends: ${had || NONE} → ${want}`);
-      }
+        report.changes.push(`${label(it.ref)} detail Depends: ${had || NONE} → ${want}`);
+      } else if (it.depends.length) open[at] = `**Depends:** ${prefixed(had)}`;
     }
   }
   // Detail sections whose item is gone from the tables.
   open.forEach((l, i) => {
-    const n = l.match(/^\*\*Ref:?\*\*:?\s*(\d+)\s*$/)?.[1];
-    if (n && !byRef.has(Number(n))) report.warnings.push(`Ref ${n} has a detail section (line "${headings(open).filter((h) => h.line < i).pop()?.text}") but no table row.`);
+    const n = l.match(REF_LINE)?.[1];
+    if (n && !byRef.has(Number(n))) report.warnings.push(`${label(n)} has a detail section (line "${headings(open).filter((h) => h.line < i).pop()?.text}") but no table row.`);
   });
 
   doc.next.body = `\n${up}\n\n---\n`;
@@ -387,7 +396,7 @@ function remove(text, ref, report) {
     lines.splice(p.start + 2 + i, 1);
     s.body = lines.join('\n');
   }
-  if (!gone) throw new BacklogError(`No open item has Ref ${ref}.`);
+  if (!gone) throw new BacklogError(`No open item has Ref ${label(ref)}.`);
   if (doc.open) {
     const lines = doc.open.body.split('\n');
     const d = findDetail(lines, gone);
@@ -399,13 +408,13 @@ function remove(text, ref, report) {
     }
   }
   doc.domains.body = `\n${join(sections.before.trim(), sections.parts, 3)}`;
-  report.changes.push(`removed Ref ${ref} "${gone.title}"`);
+  report.changes.push(`removed ${label(ref)} "${gone.title}"`);
   return join(doc.before, doc.parts, 2);
 }
 
 function nextRef(text, changelog) {
   const all = new Set([...mentionedRefs(text), ...mentionedRefs(changelog)]);
-  // Table rows and Depends cells hold bare numbers, so read those too.
+  // Table rows and Depends cells don't say "Ref", so read those too.
   for (const s of split(text, 2).parts) for (const t of split(s.body, 3).parts) {
     let p = null;
     try { p = parseSection(t); } catch { /* reported by refresh */ }
@@ -437,15 +446,15 @@ function main(argv) {
   const log = path.join(path.dirname(file), 'CHANGELOG.md');
   const changelog = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
   const text = original.replace(/\r\n/g, '\n');
-  if (command === 'next-ref') return console.log(nextRef(text, changelog));
+  if (command === 'next-ref') return console.log(label(nextRef(text, changelog)));
 
   const report = { changes: [], warnings: [], notes: [], next: [] };
   let out = text;
   const options = {};
   if (command === 'convert') out = convert(out, report);
   if (command === 'remove') {
-    const ref = Number(rest[0]);
-    if (!Number.isInteger(ref) || ref < 1) throw new BacklogError('remove needs a Ref, such as "remove 12".');
+    const ref = Number((rest[0] ?? '').replace(/^R/i, ''));
+    if (!Number.isInteger(ref) || ref < 1) throw new BacklogError('remove needs a Ref, such as "remove R12".');
     out = remove(out, ref, report);
     options.removed = [ref];
   }

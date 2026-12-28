@@ -1,6 +1,6 @@
 {
   "name": "runway",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Backlog and release workflow skills for Claude Code projects.",
   "author": {
     "name": "Chad Schulz"
