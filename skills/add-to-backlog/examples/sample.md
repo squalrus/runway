@@ -18,7 +18,7 @@ Or auto-triggered by phrases like: "we should add dark mode someday", "save this
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | 9 | [Fix totals rounding](#fix-totals-rounding) | bug | S | M | — | broken |
+| 31 | 9 | [Fix totals rounding](#fix-totals-rounding) | bug | S | M | — | broken |
 | 14 | 12 | [CSV export for reports](#csv-export-for-reports) | feature | M | H | — | — |
 | 13 | 7 | [Scheduled report emails](#scheduled-report-emails) | feature | M | H | 12 | — |
 | 7 | 4 | [Rename report tabs](#rename-report-tabs) | improvement | S | L | — | — |
@@ -27,7 +27,7 @@ Or auto-triggered by phrases like: "we should add dark mode someday", "save this
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | 9 | [Fix totals rounding](#fix-totals-rounding) | Reports | S | M | broken |
+| 31 | 9 | [Fix totals rounding](#fix-totals-rounding) | Reports | S | M | broken |
 | 14 | 12 | [CSV export for reports](#csv-export-for-reports) | Reports | M | H | — |
 | 7 | 4 | [Rename report tabs](#rename-report-tabs) | Reports | S | L | — |
 
@@ -48,5 +48,5 @@ Or auto-triggered by phrases like: "we should add dark mode someday", "save this
 ## Notes
 
 - If BACKLOG.md doesn't exist, `bootstrap-backlog` is called automatically first.
-- Sort order: Now items first, then score high→low, then effort S→L, then value H→L, then fewest dependencies.
+- Sort order: score high→low (a Now reason adds 20 points, so urgent items come first), then effort S→L, then value H→L, then fewest dependencies.
 - A backlog that documents its own columns or sort rule keeps them.

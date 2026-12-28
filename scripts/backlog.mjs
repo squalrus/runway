@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const POINTS = { value: { H: 5, M: 3, L: 1 }, effort: { S: 5, M: 3, L: 1 } };
+const URGENT = 20; // more than any other score can reach in practice, so Now items sort first
 const COLUMNS = ['Score', 'Ref', 'Item', 'Type', 'Effort', 'Value', 'Depends', 'Now'];
 const NONE = '—';
 const EMPTY = 'No open items.';
@@ -26,14 +27,14 @@ const SCORING = `### Scoring and order
 
 Items are grouped by primary domain, with one table per domain covering every item type.
 
-- **Score**: (value points × 2) + effort points + 1 for each open item that lists this one under Depends. Higher goes first.
+- **Score**: (value points × 2) + effort points + 1 for each open item that lists this one under Depends + 20 if Now is set. Higher goes first.
 - **Ref**: a permanent ID assigned in the order items were added. Never renumber or reuse one.
 - **Type**: feature | improvement | bug | cleanup | known issue | limitation
 - **Effort**: S = single turn (5), M = full session (3), L = multi-session (1)
 - **Value**: H = high user impact (5), M = moderate (3), L = polish / upkeep (1)
 - **Depends**: Ref(s) of other open backlog items that must ship first, or \`—\`. An item with anything here is blocked.
 - **Now**: a short reason the item can't wait, such as \`security\`, \`broken\`, or \`due 2027-01-15\`; otherwise \`—\`. If a Now item is blocked, the items blocking it become Now too (\`blocks 12\`).
-- **Sort rule**: Now items first, then score (high→low), then effort (S→L), then value (H→L), then number of dependencies (fewest first). Applied within each domain table.
+- **Sort rule**: score (high→low), then effort (S→L), then value (H→L), then number of dependencies (fewest first). Applied within each domain table.
 - **Next up**: the first five unblocked items across all domains, by the same sort rule.
 - **Large items**: split an L item into S and M items before starting it, so each piece gets its own score.
 
@@ -48,6 +49,20 @@ const SHIPPING = `1. Branch off \`main\` named for the target version (\`vX.Y.Z\
 
 class BacklogError extends Error {
   constructor(message, code = 1) { super(message); this.code = code; }
+}
+
+/** Bring the calculated rules in a project's file up to date, leaving its own lines and Type list alone. */
+function syncRules(body, report) {
+  const label = (l) => l.match(/^- \*\*([^*]+)\*\*:/)?.[1];
+  const current = new Map(SCORING.split('\n').filter((l) => label(l) && label(l) !== 'Type').map((l) => [label(l), l]));
+  const sections = split(body, 3);
+  const scoring = sections.parts.find((p) => /^scoring and order$/i.test(p.title));
+  if (!scoring) return body;
+  const updated = scoring.body.split('\n').map((l) => current.get(label(l)) ?? l).join('\n');
+  if (updated === scoring.body) return body;
+  scoring.body = updated;
+  report.changes.push('updated the scoring rules text');
+  return join(`${sections.before}\n`, sections.parts, 3);
 }
 
 // ---- Markdown helpers ----
@@ -165,7 +180,7 @@ function fieldLine(lines, d, name) {
 function layoutOf(text) {
   const { before, parts } = split(text, 2);
   const get = (re) => parts.find((p) => re.test(p.title));
-  return { before, parts, next: get(/^next up$/i), domains: get(/^by domain$/i), open: get(/^open$/i) };
+  return { before, parts, next: get(/^next up$/i), domains: get(/^by domain$/i), open: get(/^open$/i), rules: get(/^backlog rules$/i) };
 }
 
 function refresh(text, changelog, report, { removed = [] } = {}) {
@@ -237,10 +252,10 @@ function refresh(text, changelog, report, { removed = [] } = {}) {
 
   // Scores and order.
   for (const it of items) {
-    it.score = POINTS.value[it.value] * 2 + POINTS.effort[it.effort] + dependents(it).length;
+    it.score = POINTS.value[it.value] * 2 + POINTS.effort[it.effort] + dependents(it).length + (it.now ? URGENT : 0);
     if (it.raw.Score !== String(it.score)) report.changes.push(`Ref ${it.ref} score: ${it.raw.Score || 'none'} → ${it.score}`);
   }
-  const order = (a, b) => !!b.now - !!a.now || b.score - a.score || 'SML'.indexOf(a.effort) - 'SML'.indexOf(b.effort)
+  const order = (a, b) => b.score - a.score || 'SML'.indexOf(a.effort) - 'SML'.indexOf(b.effort)
     || 'HML'.indexOf(a.value) - 'HML'.indexOf(b.value) || a.depends.length - b.depends.length || a.ref - b.ref;
   const show = (it) => ({ Score: it.score, Ref: it.ref, Item: it.cell, Type: it.type || NONE, Effort: it.effort, Value: it.value,
     Depends: !it.depends.length ? NONE : it.raw.Depends && sameRefs(dependsIn(it.raw.Depends), it.depends) ? it.raw.Depends : it.depends.join(', '), Now: it.now || NONE, Domain: it.domain });
@@ -294,6 +309,7 @@ function refresh(text, changelog, report, { removed = [] } = {}) {
   doc.next.body = `\n${up}\n`;
   doc.domains.body = `\n${join(sections.before.trim(), sections.parts, 3)}`;
   if (doc.open) doc.open.body = open.join('\n');
+  if (doc.rules) doc.rules.body = syncRules(doc.rules.body, report);
   return join(doc.before, doc.parts, 2);
 }
 

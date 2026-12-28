@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.3.1] — 2026-12-27
+
+### Changed
+
+- **Tables sort by Score.** A Now reason adds 20 points instead of overriding the order, so every table reads high to low by Score and urgent items still come first. `/refresh-backlog` also updates the scoring rules text in existing backlogs. (Ref 2; `scripts/backlog.mjs`)
+
 ## [1.3.0] — 2026-12-27
 
 ### Added

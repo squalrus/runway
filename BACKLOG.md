@@ -6,7 +6,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | 2 | [Ensure the tables are sorted by Score](#ensure-the-tables-are-sorted-by-score) | Skills | S | M | — |
 | 9 | 3 | [Add CI/CD testing to PR runs on GitHub](#add-cicd-testing-to-pr-runs-on-github) | Packaging & Docs | M | M | — |
 | 9 | 5 | [Treat L effort as achievable and add XL for items to split](#treat-l-effort-as-achievable-and-add-xl-for-items-to-split) | Skills | M | M | — |
 | 7 | 4 | [Add visual flourish to separate backlog sections](#add-visual-flourish-to-separate-backlog-sections) | Packaging & Docs | S | L | — |
@@ -18,7 +17,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | 2 | [Ensure the tables are sorted by Score](#ensure-the-tables-are-sorted-by-score) | improvement | S | M | — | — |
 | 9 | 5 | [Treat L effort as achievable and add XL for items to split](#treat-l-effort-as-achievable-and-add-xl-for-items-to-split) | improvement | M | M | — | — |
 | 5 | 1 | [Prefix Refs so they don't compete with scores](#prefix-refs-so-they-dont-compete-with-scores) | improvement | M | L | — | — |
 
@@ -42,14 +40,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Depends:** —
 **Why** — In the tables, the bare Ref number sits right beside the score, so the two can be misread as one value. A short prefix (for example `R1` or `B1`) makes the Ref easy to tell apart.
 **Notes:** Open question: which prefix, `R` or `B`. The prefix is display only. The stored number stays the permanent ID, so `scripts/backlog.mjs` must still parse Refs and Depends cells that carry the prefix, and must accept bare numbers in older backlogs. Also update the table examples in the skill docs and `tests/backlog.test.mjs`.
-
-#### Ensure the tables are sorted by Score
-
-**Ref:** 2
-**Type:** improvement
-**Depends:** —
-**Why** — Each table has a Score column, but the sort puts Now items first and then breaks ties by effort and value. A table can therefore read out of score order, which makes the Score column hard to scan.
-**Notes:** Open question: should Now items stay pinned to the top of each table, or should score alone set the order, with Now shown only as a flag. The sort is in `scripts/backlog.mjs`, and the sort rule in Backlog rules needs the same change. Add a test in `tests/backlog.test.mjs` for the chosen order.
 
 #### Treat L effort as achievable and add XL for items to split
 
@@ -85,14 +75,14 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 Items are grouped by primary domain, with one table per domain covering every item type.
 
-- **Score**: (value points × 2) + effort points + 1 for each open item that lists this one under Depends. Higher goes first.
+- **Score**: (value points × 2) + effort points + 1 for each open item that lists this one under Depends + 20 if Now is set. Higher goes first.
 - **Ref**: a permanent ID assigned in the order items were added. Never renumber or reuse one.
 - **Type**: feature | improvement | bug | cleanup | known issue | limitation
 - **Effort**: S = single turn (5), M = full session (3), L = multi-session (1)
 - **Value**: H = high user impact (5), M = moderate (3), L = polish / upkeep (1)
 - **Depends**: Ref(s) of other open backlog items that must ship first, or `—`. An item with anything here is blocked.
 - **Now**: a short reason the item can't wait, such as `security`, `broken`, or `due 2027-01-15`; otherwise `—`. If a Now item is blocked, the items blocking it become Now too (`blocks 12`).
-- **Sort rule**: Now items first, then score (high→low), then effort (S→L), then value (H→L), then number of dependencies (fewest first). Applied within each domain table.
+- **Sort rule**: score (high→low), then effort (S→L), then value (H→L), then number of dependencies (fewest first). Applied within each domain table.
 - **Next up**: the first five unblocked items across all domains, by the same sort rule.
 - **Large items**: split an L item into S and M items before starting it, so each piece gets its own score.
 

@@ -8,7 +8,7 @@ allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" *)
 
 If BACKLOG.md does not exist, tell the user there's nothing to pick from yet and stop — suggest `add-to-backlog` once they have ideas worth tracking.
 
-Read BACKLOG.md in full: the tables and the sort rule the file documents (by default: Now items first, then score high→low, then effort S→L, then value H→L, then fewest dependencies) and the `## Open` detail sections (for **Why** / **Notes**).
+Read BACKLOG.md in full: the tables and the sort rule the file documents (by default: score high→low, then effort S→L, then value H→L, then fewest dependencies) and the `## Open` detail sections (for **Why** / **Notes**).
 
 **Selecting the item:**
 - If the user named a specific item, or it's clear from context which one(s) they mean, locate it by title or Ref across the tables and detail sections.

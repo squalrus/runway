@@ -16,6 +16,7 @@ function project(t, backlog, changelog) {
   if (backlog) fs.writeFileSync(file, backlog);
   if (changelog) fs.writeFileSync(path.join(dir, 'CHANGELOG.md'), changelog);
   return {
+    file,
     run: (...args) => { const r = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: dir, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; },
     read: () => fs.readFileSync(file, 'utf8'),
   };
@@ -46,12 +47,35 @@ test('scores, sorts, blocks, and builds Next up', (t) => {
   ], [detail(3, 'Emails'), detail(6, 'Export'), detail(4, 'Rename'), detail(1, 'Offline'), detail(2, 'Dark')]));
   assert.equal(p.run('refresh').code, 0);
   const text = p.read();
-  assert.match(text, /\| 14 \| 6 \|/);
+  assert.match(text, /\| 34 \| 6 \|/);
   assert.match(text, /\| 13 \| 3 \|/);
   assert.deepEqual(domain(text), [6, 3, 2, 1, 4]);
   assert.deepEqual(nextUp(text), [6, 2, 1, 4]);
   assert.match(text, /\*\*Ref:\*\* 3\n\*\*Type:\*\* feature\n\*\*Depends:\*\* 6/);
   assert.match(p.run('refresh').out, /already up to date/);
+});
+
+test('every table reads high to low by score, with urgent items first', (t) => {
+  const p = project(t, backlog([
+    '| ? | 1 | [Big](#big) | feature | S | H | — | — |',
+    '| ? | 2 | [Urgent](#urgent) | bug | L | L | — | broken |',
+    '| ? | 3 | [Small](#small) | cleanup | S | L | — | — |',
+  ], [detail(1, 'Big'), detail(2, 'Urgent'), detail(3, 'Small')]));
+  p.run('refresh');
+  for (const part of [p.read().split('## By domain')[0], p.read().split('## By domain')[1]]) {
+    assert.deepEqual([...part.matchAll(/^\| (\d+) \| \d+ \|/gm)].map((m) => Number(m[1])), [23, 15, 7]);
+  }
+  assert.deepEqual(nextUp(p.read()), [2, 1, 3]);
+});
+
+test('refresh updates outdated rules text and keeps the project\'s own lines', (t) => {
+  const p = project(t);
+  p.run('init');
+  const current = p.read();
+  const own = (s) => s.replace('| limitation\n', '| limitation | chore\n- **Owner**: who does it\n');
+  fs.writeFileSync(p.file, own(current).replace(/- \*\*Score\*\*:.*/, '- **Score**: an older rule.'));
+  assert.match(p.run('refresh').out, /updated the scoring rules text/);
+  assert.equal(p.read(), own(current));
 });
 
 test('urgency passes to blockers and clears when it no longer applies', (t) => {
