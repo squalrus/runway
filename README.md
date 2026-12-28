@@ -15,6 +15,25 @@ To update a project later, run `claude plugin marketplace update runway`, then `
 
 `/ship-from-backlog` opens pull requests with the [GitHub CLI](https://cli.github.com), and assumes `gh` is installed and signed in. The backlog skills need [Node.js](https://nodejs.org) for scoring and sorting.
 
+### Sharing a project with others
+
+The install command records that a project uses Runway, but not where to find it. To let Claude Code offer the setup to anyone who clones the project and trusts the folder, add the marketplace to the project's `.claude/settings.json`, next to `enabledPlugins`:
+
+```json
+"extraKnownMarketplaces": {
+  "runway": {
+    "source": {
+      "source": "github",
+      "repo": "squalrus/runway"
+    }
+  }
+}
+```
+
+### Working on Runway itself
+
+This repo's own settings install the published version from GitHub, so edits to `skills/` in a clone don't show up in it. To try local changes, run `claude --plugin-dir .` from the root of the clone.
+
 ## Skills
 
 | Skill | Command | Description |
