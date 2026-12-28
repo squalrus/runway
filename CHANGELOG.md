@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.4.0] — 2026-12-27
+
+### Added
+
+- **Tests on pull requests.** GitHub Actions now runs `node --test` and `claude plugin validate .` on every pull request and on pushes to `main`. (Ref 3; `.github/workflows/test.yml`)
+
 ## [1.3.1] — 2026-12-27
 
 ### Changed

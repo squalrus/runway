@@ -6,7 +6,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 9 | 3 | [Add CI/CD testing to PR runs on GitHub](#add-cicd-testing-to-pr-runs-on-github) | Packaging & Docs | M | M | — |
 | 9 | 5 | [Treat L effort as achievable and add XL for items to split](#treat-l-effort-as-achievable-and-add-xl-for-items-to-split) | Skills | M | M | — |
 | 7 | 4 | [Add visual flourish to separate backlog sections](#add-visual-flourish-to-separate-backlog-sections) | Packaging & Docs | S | L | — |
 | 5 | 1 | [Prefix Refs so they don't compete with scores](#prefix-refs-so-they-dont-compete-with-scores) | Skills | M | L | — |
@@ -24,7 +23,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 9 | 3 | [Add CI/CD testing to PR runs on GitHub](#add-cicd-testing-to-pr-runs-on-github) | feature | M | M | — | — |
 | 7 | 4 | [Add visual flourish to separate backlog sections](#add-visual-flourish-to-separate-backlog-sections) | improvement | S | L | — | — |
 
 ---
@@ -50,14 +48,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Notes:** Open questions: what XL scores (the score uses effort points, so it needs a value, or XL items stay unscored until split), and whether L keeps its current weight of 1. Changes are needed in the Effort and split lines of `scripts/backlog.mjs`, the matching lines in Backlog rules, and the add and refresh skill docs where they describe splitting.
 
 ### Packaging & Docs
-
-#### Add CI/CD testing to PR runs on GitHub
-
-**Ref:** 3
-**Type:** feature
-**Depends:** —
-**Why** — Pull requests currently depend on the author running `claude plugin validate .` and `node --test` locally. A GitHub Actions workflow would run both on every PR, so a broken manifest or failing test can't merge unnoticed.
-**Notes:** The repo has no `.github/workflows` yet. `node --test` needs only Node. `claude plugin validate .` needs the Claude Code CLI installed on the runner. Making the check required before merge is a branch protection setting on GitHub, outside the code.
 
 #### Add visual flourish to separate backlog sections
 
