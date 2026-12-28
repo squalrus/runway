@@ -6,7 +6,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 9 | R6 | [List Runway in the plugin directory](#list-runway-in-the-plugin-directory) | Packaging & Docs | M | M | — |
+| 7 | R6 | [List Runway in the plugin directory](#list-runway-in-the-plugin-directory) | Packaging & Docs | L | M | — |
 
 ---
 
@@ -20,7 +20,7 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 9 | R6 | [List Runway in the plugin directory](#list-runway-in-the-plugin-directory) | improvement | M | M | — | — |
+| 7 | R6 | [List Runway in the plugin directory](#list-runway-in-the-plugin-directory) | improvement | L | M | — | — |
 
 ---
 
@@ -37,10 +37,15 @@ No open items.
 **Depends:** —
 **Why** — People could find Runway in the directory instead of needing to know its GitHub repo. The directory's checks currently reject it.
 **Notes:**
-- **Decide first:** the directory accepts scripts only from Verified organizations, and the skills depend on `scripts/backlog.mjs` for Refs, scores, sorting, and Next up. Either become a Verified organization (Anthropic chooses; see the directory's Help & appeals page) or replace the script with written rules, which is less reliable and loses most of the test coverage. Skipping the directory is the choice for now.
-- **Repo-only files:** `.claude/settings.json`, `CLAUDE.md`, and the tests are rejected too. Move the plugin into a subfolder, point `source` in `marketplace.json` at it, submit that folder, and update the paths in the tests, CLAUDE.md, and README.
-- **Tool grants:** without verification, `allowed-tools` can list only Read, Grep, Glob, and LS. Removing the `backlog.mjs` grant from the five skills that have it means users may get permission prompts (`LOCAL_CODE_TOOL_GRANT`).
-- The missing license (`LICENSE_MISSING`) was fixed in 1.4.4.
+Skipping the directory is the choice for now. To be accepted, Runway needs all of these:
+- **Script (decide first):** the directory accepts scripts only from Verified organizations, and the skills depend on `scripts/backlog.mjs` for Refs, scores, sorting, and Next up. Either become a Verified organization (Anthropic chooses; see the directory's Help & appeals page) or replace the script with written rules, which is less reliable and loses most of the test coverage.
+- **New name** (`NAME_BRAND_EXACT`, `NAME_CONFUSABLE`): "runway" belongs to the directory publisher Runway and is too close to its "runway-team" connector. Change `name` in `plugin.json` to something that resembles neither. If a draft or submission exists under the old name, remove it and submit again. Renaming affects current users: they'd have to reinstall, and the marketplace entry, `enabledPlugins`, README commands, and `runway:` skill prefix would change, so treat it as a breaking release with upgrade steps.
+- **Tool grants** (`LOCAL_CODE_TOOL_GRANT`, `ALLOWED_TOOLS_BROAD`): without verification, `allowed-tools` can list only Read, Grep, Glob, and LS. Remove the `backlog.mjs` grant from add-to-backlog, bootstrap-backlog, pick-from-backlog, refresh-backlog, and ship-from-backlog. If the script stays, users may get permission prompts. This also clears the `ALLOWED_TOOLS_ENTRY_NOT_PLAIN` note.
+- **Repo-only files:** `.claude/settings.json`, `CLAUDE.md`, and the tests are rejected too. Move the plugin into a subfolder, point `source` in `marketplace.json` at it, submit that folder, and update the paths in the tests, CLAUDE.md, and README. This also clears the warning that a root `CLAUDE.md` isn't loaded.
+- **License** (`LICENSE_MISSING`): added in 1.4.4. Keep `license` in `plugin.json` when the plugin moves to a subfolder.
+
+Recommended, not required:
+- **Icon:** add a square PNG at `.claude-plugin/icon.png`, or a square JPEG at `.claude-plugin/icon.jpg` with `icon` in `plugin.json` set to it. Use 512 to 2048 px per side, under 2 MB, not SVG or WebP. Add it before first saving or submitting the plugin in the developer portal, because later changes don't update the listing.
 
 ---
 
