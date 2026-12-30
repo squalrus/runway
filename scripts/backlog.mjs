@@ -48,7 +48,7 @@ const SHIPPING = `1. Branch off \`main\` named for the target version (\`vX.Y.Z\
 4. Pick the version by semver: feature → minor; bug / improvement / cleanup → patch; breaking → major.
 5. Bump the version in whichever location CLAUDE.md documents under \`## Version tracking\`.
 6. Run the build as the correctness gate.
-7. Commit and push the branch, then open a PR with \`gh pr create\`.`;
+7. Commit and push the branch, then open a PR with \`gh pr create\`. If an item has an **Issue** line, put \`Closes #N\` in the PR description so merging closes it.`;
 
 class BacklogError extends Error {
   constructor(message, code = 1) { super(message); this.code = code; }

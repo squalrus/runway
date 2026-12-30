@@ -34,13 +34,13 @@ Before starting the automated branch/commit/push/PR sequence, ask the user wheth
    ### Added / Changed / Fixed / Removed
    - **Name.** User-facing summary of what changed and why. (Ref R12; `src/file.tsx`, …)
    ```
-   Only include subsections with entries. Use today's date. Include the item's Ref if it has one, keeping the word "Ref" in front of it, so `add-to-backlog` never reuses it. Cover *every* shipping change here — both the backlog item(s) being shipped and any other classified changes found in the diff that weren't tracked as backlog entries — grouped into the right Added/Changed/Fixed/Removed subsection alongside them.
+   Only include subsections with entries. Use today's date. Include the item's Ref if it has one, keeping the word "Ref" in front of it, so `add-to-backlog` never reuses it. If its detail section has an `**Issue:**` line, add the number too: `(Ref R12, issue #34; …)`. Never write "Ref" directly in front of an issue number. Cover *every* shipping change here — both the backlog item(s) being shipped and any other classified changes found in the diff that weren't tracked as backlog entries — grouped into the right Added/Changed/Fixed/Removed subsection alongside them.
 
-5. **BACKLOG.md** — for each item being shipped, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" remove <Ref>`. It removes the row and detail section, unblocks items that were waiting on it, and updates scores, order, and Next up, so don't edit those by hand.
+5. **BACKLOG.md** — first note the issue numbers on each shipping item's `**Issue:**` line; step 10 needs them, and removing the item deletes them. Then, for each item being shipped, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" remove <Ref>`. It removes the row and detail section, unblocks items that were waiting on it, and updates scores, order, and Next up, so don't edit those by hand.
 
    If it reports an older layout, it changed nothing: remove the item's table row (match on the display text) and its detail section yourself. If that leaves the table empty, replace it with the placeholder wording the file already uses. Keep the section heading, and touch nothing else.
 
-6. **Docs** — update only where reality changed: CLAUDE.md (new patterns/gotchas), CONTRIBUTING.md (schema/RLS/env/scripts), README.md (user-visible changes), FAQ/Privacy/Terms/Press (copy claims), robots.txt (new routes). Skip if none apply.
+6. **Docs** — update only where reality changed: CLAUDE.md (new patterns/gotchas), CONTRIBUTING.md (schema/RLS/env/scripts), README.md (user-visible changes, tech stack and dashboard links, local setup), FAQ/Privacy/Terms/Press (copy claims), robots.txt (new routes). Skip if none apply.
 
 7. Bump the version in whichever location CLAUDE.md documents:
    - A file CLAUDE.md names, such as `package.json` → set the version field only (in every file it lists)
@@ -51,4 +51,4 @@ Before starting the automated branch/commit/push/PR sequence, ask the user wheth
 
 9. Stage all changed files. Commit: `git commit -m "vX.Y.Z — short description"`
 
-10. `git push -u origin vX.Y.Z`, then `gh pr create --base main --fill`. Assume `gh` is installed and signed in: don't check for it or ask first. If the command fails, report its error. Finish with the PR link.
+10. `git push -u origin vX.Y.Z`, then `gh pr create --base main --fill`. If step 5 found linked issues, add a body that closes them when the PR merges, repeating the keyword for each: `--body "One-sentence summary. Closes #34, closes #35."`. For an issue marked `(part)`, write `Part of #34` instead, which leaves it open. Don't close issues directly. Assume `gh` is installed and signed in: don't check for it or ask first. If the command fails, report its error. Finish with the PR link and the issues that merging it will close.

@@ -48,7 +48,7 @@ If an existing item can't ship until this one does, add this Ref to that item's 
 **Notes:** implementation hints, open questions, or "None yet."
 ```
 
-Write real content for this item; don't copy the hint text above.
+Write real content for this item; don't copy the hint text above. If the item comes from a GitHub issue, add `**Issue:** [#34](issue link)` after the Depends line, so shipping it can close the issue.
 
 **5. Refresh.** Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" refresh`. It calculates the scores, sorts the tables, and rebuilds Next up, so never do those by hand. Fix anything it lists under "Needs attention" that this change caused, then run it again.
 

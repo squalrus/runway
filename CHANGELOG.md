@@ -2,6 +2,19 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.5.0] — 2026-12-30
+
+### Added
+
+- **Project setup command.** New `/setup-project` sets the window colors, creates or audits the backlog, and suggests first items from TODO comments, docs, and GitHub issues. It adds only the ones you approve. (`skills/setup-project/SKILL.md`)
+- **README command.** New `/refresh-readme` creates or updates `README.md` with a shared set of sections, including a tech stack with dashboard links and local setup steps, and keeps the project's own sections. (`skills/refresh-readme/SKILL.md`)
+- **GitHub issues in the backlog.** New `/import-issues` compares open issues with the backlog, adds or links the ones you pick, and points out any that already shipped. (`skills/import-issues/SKILL.md`)
+
+### Changed
+
+- **Shipping closes linked issues.** `/ship-from-backlog` records an item's issue number in the changelog and adds `Closes #12` to the pull request, so merging it closes the issue. Items that cover only part of an issue leave it open. New backlogs include this in their shipping steps. (`skills/ship-from-backlog/SKILL.md`, `skills/pick-from-backlog/SKILL.md`, `skills/add-to-backlog/SKILL.md`, `scripts/backlog.mjs`)
+- **README checks at release.** `/ship-from-backlog` also updates the README's tech stack, dashboard links, and local setup when they change. (`skills/ship-from-backlog/SKILL.md`)
+
 ## [1.4.4] — 2026-12-27
 
 ### Added

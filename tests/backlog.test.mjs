@@ -144,6 +144,17 @@ test('next-ref counts shipped items, and shipped dependencies are dropped', (t) 
   assert.equal(project(t).run('next-ref').out.trim(), 'R1');
 });
 
+test('issue links survive refresh, are never mistaken for Refs, and go when the item ships', (t) => {
+  const issue = '**Issue:** [#90](https://github.com/o/r/issues/90), [#91](https://github.com/o/r/issues/91) (part)';
+  const p = project(t, backlog(['| ? | R1 | [Alpha](#alpha) | feature | S | H | — | — |'], [detail('R1', 'Alpha').replace('**Why**', `${issue}\n**Why**`)]),
+    '# Changelog\n\n- **Beta.** Done. (Ref R2, issue #80; `b.js`)\n- **Gamma.** Done. (Refs R3, R4, issues #81, #82; `c.js`)\n');
+  assert.equal(p.run('next-ref').out.trim(), 'R5');
+  assert.equal(p.run('refresh').code, 0);
+  assert.ok(p.read().includes(`**Depends:** —\n${issue}\n**Why**`));
+  assert.equal(p.run('remove', 'R1').code, 0);
+  assert.doesNotMatch(p.read(), /#90/);
+});
+
 test('invalid input is reported and nothing is written', (t) => {
   for (const rows of [
     ['| ? | 1 | A | bug | XXL | H | — | — |'],
