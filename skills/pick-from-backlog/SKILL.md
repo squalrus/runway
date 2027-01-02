@@ -28,7 +28,7 @@ If the chosen item's effort is XL, propose splitting it into S, M, and L items b
 
 **Starting the work:**
 - Break the item into concrete implementation steps in a task list if it's larger than a single change.
-- Implement on the current branch. This skill does not create release branches or touch versioning — `ship-from-backlog` handles that when the work is ready to ship.
-- Apart from a split, leave the BACKLOG.md entry in place; it's removed when the item ships, not when work starts.
+- Implement on the current branch. This skill does not create release branches or touch versioning or CHANGELOG.md — `ship-from-backlog` handles that when the work is ready to ship.
+- Apart from a split, leave the BACKLOG.md entry in place; it's removed when the item ships, not when work starts. Backlog edits, such as a split or new items found along the way, never get a changelog entry.
 
 State in one line which item you're starting and what the first concrete step is.

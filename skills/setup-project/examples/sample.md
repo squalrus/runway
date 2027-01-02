@@ -25,6 +25,8 @@ Runs only when typed; Claude doesn't start it on its own.
 
 An older layout is converted and a current one is refreshed. Items that look finished are listed with the evidence, and removed only if you agree. Existing window colors are kept.
 
+Changelog entries that only record backlog upkeep, such as "Added 3 items to the backlog", are listed too, and removed only if you agree.
+
 ## Notes
 
 - Needs [Node.js](https://nodejs.org). GitHub issues are included when `gh` is signed in.

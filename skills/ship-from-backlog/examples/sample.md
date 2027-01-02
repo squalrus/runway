@@ -33,5 +33,6 @@ Or auto-triggered by: "ship this", "let's push", "ready to commit", "I'm done wi
 ## Notes
 
 - If CHANGELOG.md is missing, `bootstrap-changelog` is called first.
+- Items added to or edited in BACKLOG.md along the way are committed, but never listed in the changelog.
 - Semver rule: feature → minor; bug/improvement/cleanup → patch; breaking → major.
 - Assumes the GitHub CLI (`gh`) is installed and signed in.

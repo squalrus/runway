@@ -2,6 +2,13 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.5.1] — 2027-01-01
+
+### Changed
+
+- **Backlog upkeep stays out of the changelog.** `/ship-from-backlog` no longer writes entries for adding, editing, rescoring, splitting, or removing backlog items. Those edits still ship in the release commit. (`skills/ship-from-backlog/SKILL.md`, `skills/pick-from-backlog/SKILL.md`)
+- **Changelog cleanup in setup.** `/setup-project` finds existing changelog entries that only record backlog upkeep and offers to remove them, or trim them from entries about other work. Version headings are never removed. (`skills/setup-project/SKILL.md`, `skills/setup-project/examples/sample.md`, `README.md`)
+
 ## [1.5.0] — 2026-12-30
 
 ### Added
