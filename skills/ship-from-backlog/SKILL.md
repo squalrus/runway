@@ -13,6 +13,10 @@ When invoked without any parameters or details, start by scanning BACKLOG.md for
 
 Also diff the changes being shipped (`git diff main`, `git status`) against the backlog item(s) found above. Some or all of the changed files may not correspond to any backlog entry — ad hoc fixes, refactors, dependency bumps, docs tweaks picked up along the way. Those still need to ship with a changelog entry: classify each by what it actually does (Added / Changed / Fixed / Removed) and write a user-facing summary, exactly as you would for a backlog item. Don't let untracked-by-the-backlog changes go unrecorded.
 
+**Exception: backlog upkeep never gets a changelog entry.** Adding, editing, rescoring, splitting, reordering, or removing items in BACKLOG.md is routine planning, not a change to the project. Commit those edits with the release, but leave them out of CHANGELOG.md, and don't mention them inside other entries. Changes to software that itself manages backlogs still count as normal changes.
+
+If backlog upkeep is the only thing to ship, there's no release: say so, offer to commit BACKLOG.md without a version bump or changelog entry, and skip the steps below.
+
 Before starting the automated branch/commit/push/PR sequence, ask the user whether they want to test, validate, or fix anything first, or are ready to proceed now. Wait for their answer — do not start the steps below until they confirm they're ready.
 
 **Steps — run in order, do not skip:**
@@ -34,7 +38,7 @@ Before starting the automated branch/commit/push/PR sequence, ask the user wheth
    ### Added / Changed / Fixed / Removed
    - **Name.** User-facing summary of what changed and why. (Ref R12; `src/file.tsx`, …)
    ```
-   Only include subsections with entries. Use today's date. Include the item's Ref if it has one, keeping the word "Ref" in front of it, so `add-to-backlog` never reuses it. If its detail section has an `**Issue:**` line, add the number too: `(Ref R12, issue #34; …)`. Never write "Ref" directly in front of an issue number. Cover *every* shipping change here — both the backlog item(s) being shipped and any other classified changes found in the diff that weren't tracked as backlog entries — grouped into the right Added/Changed/Fixed/Removed subsection alongside them.
+   Only include subsections with entries. Use today's date. Include the item's Ref if it has one, keeping the word "Ref" in front of it, so `add-to-backlog` never reuses it. If its detail section has an `**Issue:**` line, add the number too: `(Ref R12, issue #34; …)`. Never write "Ref" directly in front of an issue number. Cover *every* shipping change here — both the backlog item(s) being shipped and any other classified changes found in the diff that weren't tracked as backlog entries, except backlog upkeep — grouped into the right Added/Changed/Fixed/Removed subsection alongside them.
 
 5. **BACKLOG.md** — first note the issue numbers on each shipping item's `**Issue:**` line; step 10 needs them, and removing the item deletes them. Then, for each item being shipped, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/backlog.mjs" remove <Ref>`. It removes the row and detail section, unblocks items that were waiting on it, and updates scores, order, and Next up, so don't edit those by hand.
 

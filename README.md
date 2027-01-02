@@ -40,7 +40,7 @@ This repo's own settings install the published version from GitHub, so edits to 
 
 | Skill | Command | Description |
 | --- | --- | --- |
-| [setup-project](skills/setup-project/SKILL.md) | `/setup-project` | Set up a project in one step — window colors, a new or audited `BACKLOG.md`, and suggested first items from TODOs, docs, and GitHub issues |
+| [setup-project](skills/setup-project/SKILL.md) | `/setup-project` | Set up a project in one step — window colors, a new or audited `BACKLOG.md`, changelog cleanup, and suggested first items from TODOs, docs, and GitHub issues |
 | [add-to-backlog](skills/add-to-backlog/SKILL.md) | `/add-to-backlog` | Capture a feature, bug, or idea in plain English — classified by type, effort, and value, written into `BACKLOG.md` |
 | [import-issues](skills/import-issues/SKILL.md) | `/import-issues` | Check open GitHub issues, add the ones you pick to `BACKLOG.md` with a link, and spot any that already shipped |
 | [pick-from-backlog](skills/pick-from-backlog/SKILL.md) | `/pick-from-backlog` | Surface candidates from `BACKLOG.md`, brief on scope and why, and start implementing |
